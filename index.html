@@ -46,6 +46,7 @@
         .table-scroll-wrapper {
             overflow-x: auto;
             overflow-y: visible;
+            overflow-anchor: none;
             scrollbar-width: auto;
             scrollbar-color: #10b981 #0f172a;
         }
@@ -98,14 +99,43 @@
                     <p class="text-xs font-medium text-slate-400">Pendataan &amp; Dokumentasi Teknisi Lapangan</p>
                 </div>
             </div>
-            <div class="flex items-center gap-2 bg-[#0f172a] px-3 py-1.5 rounded-md border border-[#334155] shrink-0">
-                <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
-                <span class="text-xs font-bold text-slate-200">SERVER AKTIF</span>
+            <div class="flex items-center gap-2 flex-wrap justify-end shrink-0">
+                <button type="button" id="btnForceSync" title="Sinkronkan ulang dengan Firebase Cloud"
+                    class="flex items-center gap-2 bg-[#0f172a] hover:bg-slate-800 px-3 py-1.5 rounded-md border border-[#334155] transition">
+                    <span id="cloudStatusDot" class="w-2.5 h-2.5 rounded-full bg-amber-400 animate-pulse"></span>
+                    <span id="cloudStatusText" class="text-xs font-extrabold text-amber-300">CEK CLOUD...</span>
+                </button>
             </div>
         </div>
     </header>
 
     <main class="max-w-[1140px] mx-auto px-3 sm:px-5 pt-4 space-y-5">
+
+        <!-- BANNER PERINGATAN JIKA FIREBASE RULES MASIH TERKUNCI -->
+        <div id="firebaseRulesAlert" class="hidden bg-rose-950/90 border border-rose-500/70 rounded-xl p-4 shadow-lg space-y-2.5">
+            <div class="flex items-start justify-between gap-3">
+                <div class="flex items-center gap-2 text-rose-300">
+                    <svg class="w-5 h-5 shrink-0 text-rose-400" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v3.75m-9.303 3.376c-.866 1.5.217 3.374 1.948 3.374h14.71c1.73 0 2.813-1.874 1.948-3.374L13.949 3.378c-.866-1.5-3.032-1.5-3.898 0L2.697 16.126zM12 15.75h.007v.008H12v-.008z" />
+                    </svg>
+                    <h3 class="text-xs sm:text-sm font-extrabold text-white uppercase">Sinkronisasi HP &amp; PC Tertahan: Izin Write Firebase Masih Terkunci</h3>
+                </div>
+                <button type="button" id="btnCopyFirebaseRules" class="px-3 py-1.5 bg-emerald-600 hover:bg-emerald-500 text-white font-extrabold text-xs rounded-md shrink-0 transition">
+                    Salin Kode Rules
+                </button>
+            </div>
+            <p class="text-xs text-rose-200 leading-relaxed">
+                Data baru/hapus hanya tersimpan di perangkat ini dan belum tembus ke server Firebase. Buka <strong>Firebase Console &rarr; Realtime Database &rarr; Rules</strong>, tempel kode di bawah ini lalu klik <strong>Publish</strong>:
+            </p>
+            <pre class="bg-[#0f172a] border border-rose-500/40 rounded-lg p-2.5 text-xs font-mono text-emerald-300 overflow-x-auto select-all">{
+  "rules": {
+    "pelanggan_wifi": {
+      ".read": true,
+      ".write": true
+    }
+  }
+}</pre>
+        </div>
 
         <!-- CARD FORMULIR UTAMA -->
         <section class="bg-[#1e293b] border border-[#334155] rounded-xl shadow-lg overflow-hidden">
@@ -552,7 +582,7 @@
       // Import the functions you need from the SDKs you need
       import { initializeApp } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-app.js";
       import { getAnalytics } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-analytics.js";
-      import { getDatabase, ref, set, remove, onValue } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-database.js";
+      import { getDatabase, ref, set, remove, onValue, get } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-database.js";
       // TODO: Add SDKs for Firebase products that you want to use
       // https://firebase.google.com/docs/web/setup#available-libraries
 
@@ -602,14 +632,14 @@
         if (!id) return;
         const t = getDeletedTombstones();
         t.add(id);
-        saveDeletedTombstones(t);
+        saveDeletedTombstones(t); window.__lastCloudSig = "";
       };
 
       window.unmarkRecordDeletedLocally = function(id) {
         if (!id) return;
         const t = getDeletedTombstones();
         if (t.delete(id)) {
-          saveDeletedTombstones(t);
+          saveDeletedTombstones(t); window.__lastCloudSig = "";
         }
       };
 
@@ -618,26 +648,92 @@
         return getDeletedTombstones().has(id);
       };
 
+      function setCloudStatusUI(state, customMsg) {
+        const dot = document.getElementById("cloudStatusDot");
+        const txt = document.getElementById("cloudStatusText");
+        const alertBox = document.getElementById("firebaseRulesAlert");
+        if (!dot || !txt) return;
+
+        if (state === "connected") {
+          dot.className = "w-2.5 h-2.5 rounded-full bg-emerald-400 animate-pulse";
+          txt.className = "text-xs font-extrabold text-emerald-300";
+          txt.textContent = customMsg || "CLOUD SINKRON";
+          if (alertBox) alertBox.classList.add("hidden");
+        } else if (state === "denied") {
+          dot.className = "w-2.5 h-2.5 rounded-full bg-rose-500";
+          txt.className = "text-xs font-extrabold text-rose-300";
+          txt.textContent = customMsg || "RULES TERKUNCI";
+          if (alertBox) alertBox.classList.remove("hidden");
+        } else {
+          dot.className = "w-2.5 h-2.5 rounded-full bg-amber-400 animate-pulse";
+          txt.className = "text-xs font-extrabold text-amber-300";
+          txt.textContent = customMsg || "OFFLINE / CEK...";
+        }
+      }
+
+      function handleFirebaseWriteError(err) {
+        const msg = String(err?.code || err?.message || err || "");
+        if (msg.toLowerCase().includes("permission_denied") || msg.toLowerCase().includes("permission denied")) {
+          setCloudStatusUI("denied", "RULES TERKUNCI");
+          if (typeof window.showToast === "function") {
+            window.showToast("Izin Write Firebase terkunci! Buka Rules di Firebase Console agar HP & PC sinkron.", "error");
+          }
+        } else {
+          setCloudStatusUI("offline", "CLOUD OFFLINE");
+        }
+      }
+
+      onValue(ref(db, ".info/connected"), (snap) => {
+        if (snap.val() === true) {
+          const alertBox = document.getElementById("firebaseRulesAlert");
+          if (alertBox && !alertBox.classList.contains("hidden")) {
+            setCloudStatusUI("denied", "RULES TERKUNCI");
+          } else {
+            setCloudStatusUI("connected", "CLOUD SINKRON");
+          }
+        } else {
+          setCloudStatusUI("offline", "OFFLINE LOKAL");
+        }
+      });
+
       window.syncRecordToFirebaseCloud = async function(record) {
         if (!record || !record.id) return;
-        window.unmarkRecordDeletedLocally(record.id);
-        await set(ref(db, "pelanggan_wifi/" + record.id), record);
+        window.unmarkRecordDeletedLocally(record.id); window.__lastCloudSig = "";
+        try {
+          await set(ref(db, "pelanggan_wifi/" + record.id), record);
+          setCloudStatusUI("connected", "CLOUD SINKRON");
+        } catch (err) {
+          handleFirebaseWriteError(err);
+          throw err;
+        }
       };
 
       window.deleteRecordFromFirebaseCloud = async function(id) {
         if (!id) return;
-        window.markRecordDeletedLocally(id);
-        await remove(ref(db, "pelanggan_wifi/" + id));
+        window.markRecordDeletedLocally(id); window.__lastCloudSig = "";
+        try {
+          await remove(ref(db, "pelanggan_wifi/" + id));
+          setCloudStatusUI("connected", "CLOUD SINKRON");
+        } catch (err) {
+          handleFirebaseWriteError(err);
+          throw err;
+        }
       };
 
       window.clearAllFirebaseCloud = async function(ids = []) {
         const t = getDeletedTombstones();
         (ids || []).forEach(id => { if (id) t.add(id); });
-        saveDeletedTombstones(t);
-        await remove(rtdbRef);
+        saveDeletedTombstones(t); window.__lastCloudSig = "";
+        try {
+          await remove(rtdbRef);
+          setCloudStatusUI("connected", "CLOUD SINKRON");
+        } catch (err) {
+          handleFirebaseWriteError(err);
+          throw err;
+        }
       };
 
-      onValue(rtdbRef, async (snapshot) => {
+      async function processCloudSnapshot(snapshot) {
         if (isApplyingCloudSnapshot) return;
         if (typeof window.handleFirebaseCloudSnapshot !== "function") return;
         const val = snapshot.val();
@@ -649,15 +745,23 @@
             if (!item || typeof item !== "object") continue;
             const recId = item.id || key;
             if (tombstones.has(recId) || tombstones.has(key)) {
-              // Bersihkan sisa record di Firebase jika belum terhapus di server
               try {
                 await remove(ref(db, "pelanggan_wifi/" + key));
-              } catch (_) {}
+                setCloudStatusUI("connected", "CLOUD SINKRON");
+              } catch (err) {
+                handleFirebaseWriteError(err);
+              }
               continue;
             }
             cloudRecords.push({ ...item, id: recId });
           }
         }
+
+        const nextCloudSig = JSON.stringify(cloudRecords.map(r => [r.id, r.updatedAt || r.createdAt || 0]));
+        if (nextCloudSig === window.__lastCloudSig) {
+          return;
+        }
+        window.__lastCloudSig = nextCloudSig;
 
         isApplyingCloudSnapshot = true;
         try {
@@ -665,8 +769,30 @@
         } finally {
           isApplyingCloudSnapshot = false;
         }
+      }
+
+      window.forceSyncFirebaseNow = async function() {
+        try {
+          setCloudStatusUI("offline", "SINKRONISASI...");
+          const snap = await get(rtdbRef);
+          await processCloudSnapshot(snap);
+          const alertBox = document.getElementById("firebaseRulesAlert");
+          if (!alertBox || alertBox.classList.contains("hidden")) {
+            setCloudStatusUI("connected", "CLOUD SINKRON");
+            if (typeof window.showToast === "function") {
+              window.showToast("Sinkronisasi Firebase Cloud selesai!", "success");
+            }
+          }
+        } catch (err) {
+          handleFirebaseWriteError(err);
+        }
+      };
+
+      onValue(rtdbRef, async (snapshot) => {
+        await processCloudSnapshot(snapshot);
       }, (err) => {
         console.warn("Firebase Realtime Database listener:", err);
+        handleFirebaseWriteError(err);
       });
     </script>
 
@@ -835,6 +961,40 @@
                 renderDataList();
             });
 
+            const btnForceSync = document.getElementById('btnForceSync');
+            if (btnForceSync) {
+                btnForceSync.addEventListener('click', () => {
+                    if (typeof window.forceSyncFirebaseNow === 'function') {
+                        window.forceSyncFirebaseNow();
+                    }
+                });
+            }
+
+            const btnCopyRules = document.getElementById('btnCopyFirebaseRules');
+            if (btnCopyRules) {
+                btnCopyRules.addEventListener('click', () => {
+                    const rulesCode = JSON.stringify({
+                        rules: {
+                            pelanggan_wifi: {
+                                ".read": true,
+                                ".write": true
+                            }
+                        }
+                    }, null, 2);
+                    const ta = document.createElement('textarea');
+                    ta.value = rulesCode;
+                    document.body.appendChild(ta);
+                    ta.select();
+                    try {
+                        document.execCommand('copy');
+                        showToast('Kode Firebase Rules berhasil disalin! Tempel di tab Rules Firebase Console.', 'success');
+                    } catch (_) {
+                        showToast('Gagal menyalin kode rules.', 'error');
+                    }
+                    document.body.removeChild(ta);
+                });
+            }
+
             document.getElementById('btnCloseViewTop').addEventListener('click', closeViewModal);
             document.getElementById('btnCloseViewBottom').addEventListener('click', closeViewModal);
             document.getElementById('imageZoomModal').addEventListener('click', closeImageZoom);
@@ -969,22 +1129,8 @@
                     .map(r => [r.id, r])
             );
 
-            // Jika cloud kosong tapi lokal punya data yang valid (bukan data terhapus), dorong ke cloud
-            if (cloudMap.size === 0 && localMap.size > 0) {
-                if (typeof window.syncRecordToFirebaseCloud === 'function') {
-                    for (const rec of localMap.values()) {
-                        try {
-                            await window.syncRecordToFirebaseCloud(rec);
-                        } catch (e) {
-                            console.warn('Gagal sinkronisasi awal ke Firebase:', e);
-                        }
-                    }
-                }
-                refreshRecordsView(Array.from(localMap.values()));
-                return;
-            }
-
-            // Gabungkan data cloud & lokal berdasarkan updatedAt terbaru
+            // Jadikan Cloud sebagai sumber kebenaran utama (authoritative) saat online
+            // sehingga jika data dihapus di HP, otomatis ikut terhapus di PC & sebaliknya!
             const mergedMap = new Map();
             for (const [id, cloudRec] of cloudMap.entries()) {
                 const localRec = localMap.get(id);
@@ -1000,12 +1146,18 @@
                 }
             }
 
-            // Pertahankan record lokal baru yang belum masuk cloud
+            // Hapus dari IndexedDB lokal jika record sudah tidak ada di cloud (dihapus dari HP/PC lain)
             for (const [id, localRec] of localMap.entries()) {
-                if (!mergedMap.has(id) && (localRec.updatedAt || localRec.createdAt || 0) > 0) {
-                    mergedMap.set(id, localRec);
-                    if (typeof window.syncRecordToFirebaseCloud === 'function') {
-                        try { await window.syncRecordToFirebaseCloud(localRec); } catch (_) {}
+                if (!cloudMap.has(id)) {
+                    // Jika record baru saja dibuat < 8 detik lalu di perangkat ini dan belum sempat naik ke cloud, dorong ke cloud
+                    const ageMs = Date.now() - (localRec.updatedAt || localRec.createdAt || 0);
+                    if (ageMs < 8000) {
+                        mergedMap.set(id, localRec);
+                        if (typeof window.syncRecordToFirebaseCloud === 'function') {
+                            try { await window.syncRecordToFirebaseCloud(localRec); } catch (_) {}
+                        }
+                    } else {
+                        await deleteRecordLocalOnly(id);
                     }
                 }
             }
@@ -1015,7 +1167,7 @@
 
         function saveRecordToDB(record) {
             if (record && record.id && typeof window.unmarkRecordDeletedLocally === 'function') {
-                window.unmarkRecordDeletedLocally(record.id);
+                window.unmarkRecordDeletedLocally(record.id); window.__lastCloudSig = "";
             }
             return new Promise((resolve, reject) => {
                 const tx = dbInstance.transaction(STORE_NAME, 'readwrite');
@@ -1037,7 +1189,7 @@
 
         function deleteRecordFromDB(id) {
             if (typeof window.markRecordDeletedLocally === 'function') {
-                window.markRecordDeletedLocally(id);
+                window.markRecordDeletedLocally(id); window.__lastCloudSig = "";
             }
             return new Promise((resolve, reject) => {
                 const tx = dbInstance.transaction(STORE_NAME, 'readwrite');
