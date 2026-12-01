@@ -40,8 +40,29 @@
             -moz-appearance: textfield;
         }
         ::-webkit-scrollbar {
-            width: 7px;
-            height: 7px;
+            width: 10px;
+            height: 12px;
+        }
+        .table-scroll-wrapper {
+            overflow-x: auto;
+            overflow-y: visible;
+            scrollbar-width: auto;
+            scrollbar-color: #10b981 #0f172a;
+        }
+        .table-scroll-wrapper::-webkit-scrollbar {
+            height: 14px;
+        }
+        .table-scroll-wrapper::-webkit-scrollbar-track {
+            background: #0f172a;
+            border-top: 1px solid #334155;
+        }
+        .table-scroll-wrapper::-webkit-scrollbar-thumb {
+            background: #475569;
+            border-radius: 6px;
+            border: 2px solid #0f172a;
+        }
+        .table-scroll-wrapper::-webkit-scrollbar-thumb:hover {
+            background: #10b981;
         }
         ::-webkit-scrollbar-track {
             background: #0f172a; 
@@ -559,18 +580,60 @@
       window.firebaseDb = db;
 
       let isApplyingCloudSnapshot = false;
+      const DELETED_TOMBSTONE_KEY = "NSNET_DELETED_TOMBSTONES_V1";
+
+      function getDeletedTombstones() {
+        try {
+          const raw = localStorage.getItem(DELETED_TOMBSTONE_KEY);
+          const arr = raw ? JSON.parse(raw) : [];
+          return new Set(Array.isArray(arr) ? arr : []);
+        } catch (_) {
+          return new Set();
+        }
+      }
+
+      function saveDeletedTombstones(setObj) {
+        try {
+          localStorage.setItem(DELETED_TOMBSTONE_KEY, JSON.stringify(Array.from(setObj)));
+        } catch (_) {}
+      }
+
+      window.markRecordDeletedLocally = function(id) {
+        if (!id) return;
+        const t = getDeletedTombstones();
+        t.add(id);
+        saveDeletedTombstones(t);
+      };
+
+      window.unmarkRecordDeletedLocally = function(id) {
+        if (!id) return;
+        const t = getDeletedTombstones();
+        if (t.delete(id)) {
+          saveDeletedTombstones(t);
+        }
+      };
+
+      window.isRecordDeletedLocally = function(id) {
+        if (!id) return false;
+        return getDeletedTombstones().has(id);
+      };
 
       window.syncRecordToFirebaseCloud = async function(record) {
         if (!record || !record.id) return;
+        window.unmarkRecordDeletedLocally(record.id);
         await set(ref(db, "pelanggan_wifi/" + record.id), record);
       };
 
       window.deleteRecordFromFirebaseCloud = async function(id) {
         if (!id) return;
+        window.markRecordDeletedLocally(id);
         await remove(ref(db, "pelanggan_wifi/" + id));
       };
 
-      window.clearAllFirebaseCloud = async function() {
+      window.clearAllFirebaseCloud = async function(ids = []) {
+        const t = getDeletedTombstones();
+        (ids || []).forEach(id => { if (id) t.add(id); });
+        saveDeletedTombstones(t);
         await remove(rtdbRef);
       };
 
@@ -578,7 +641,24 @@
         if (isApplyingCloudSnapshot) return;
         if (typeof window.handleFirebaseCloudSnapshot !== "function") return;
         const val = snapshot.val();
-        const cloudRecords = val ? Object.values(val) : [];
+        const tombstones = getDeletedTombstones();
+        const cloudRecords = [];
+
+        if (val && typeof val === "object") {
+          for (const [key, item] of Object.entries(val)) {
+            if (!item || typeof item !== "object") continue;
+            const recId = item.id || key;
+            if (tombstones.has(recId) || tombstones.has(key)) {
+              // Bersihkan sisa record di Firebase jika belum terhapus di server
+              try {
+                await remove(ref(db, "pelanggan_wifi/" + key));
+              } catch (_) {}
+              continue;
+            }
+            cloudRecords.push({ ...item, id: recId });
+          }
+        }
+
         isApplyingCloudSnapshot = true;
         try {
           await window.handleFirebaseCloudSnapshot(cloudRecords);
@@ -750,7 +830,10 @@
             document.getElementById('importCsvInput').addEventListener('change', importCSV);
 
             document.getElementById('btnDeleteAll').addEventListener('click', confirmDeleteAll);
-            document.getElementById('searchInput').addEventListener('input', renderDataList);
+            document.getElementById('searchInput').addEventListener('input', () => {
+                savedTableScrollLeft = 0;
+                renderDataList();
+            });
 
             document.getElementById('btnCloseViewTop').addEventListener('click', closeViewModal);
             document.getElementById('btnCloseViewBottom').addEventListener('click', closeViewModal);
@@ -817,9 +900,25 @@
             });
         }
 
+        let lastRenderedSignature = '';
+
+        function computeRecordsSignature(list) {
+            return (list || []).map(r => [
+                r.id, r.updatedAt || r.createdAt || 0, r.nik, r.namaLengkap,
+                r.jenisKelamin, r.pekerjaan, r.nomorHp, r.koordinat,
+                r.titikPenarikan, r.alamatLengkap, r.tanggalPemasangan,
+                (r.fotoKtp || '').length, (r.fotoRumah || '').length, (r.fotoAlat || '').length
+            ].join('|')).join(';;');
+        }
+
         function refreshRecordsView(records) {
-            allRecords = (records || []).sort((a, b) => (b.updatedAt || b.createdAt) - (a.updatedAt || a.createdAt));
-            renderDataList();
+            const sorted = (records || []).sort((a, b) => (b.updatedAt || b.createdAt) - (a.updatedAt || a.createdAt));
+            const sig = computeRecordsSignature(sorted);
+            allRecords = sorted;
+            if (sig !== lastRenderedSignature) {
+                lastRenderedSignature = sig;
+                renderDataList();
+            }
             return allRecords;
         }
 
@@ -829,13 +928,48 @@
             return refreshRecordsView(localRecords);
         }
 
+        function saveRecordLocalOnly(record) {
+            return new Promise((resolve, reject) => {
+                const tx = dbInstance.transaction(STORE_NAME, 'readwrite');
+                const store = tx.objectStore(STORE_NAME);
+                const req = store.put(record);
+                req.onsuccess = () => resolve();
+                req.onerror = () => reject(req.error);
+            });
+        }
+
+        function deleteRecordLocalOnly(id) {
+            return new Promise((resolve, reject) => {
+                const tx = dbInstance.transaction(STORE_NAME, 'readwrite');
+                const store = tx.objectStore(STORE_NAME);
+                const req = store.delete(id);
+                req.onsuccess = () => resolve();
+                req.onerror = () => reject(req.error);
+            });
+        }
+
         window.handleFirebaseCloudSnapshot = async function(cloudRecords) {
             if (!dbInstance) return;
-            const localRecords = await readLocalRecords();
-            const localMap = new Map(localRecords.map(r => [r.id, r]));
-            const cloudMap = new Map((cloudRecords || []).filter(r => r && r.id).map(r => [r.id, r]));
+            const isDeleted = (id) => typeof window.isRecordDeletedLocally === 'function' && window.isRecordDeletedLocally(id);
 
-            // Jika cloud kosong tapi lokal punya data, dorong data lokal ke cloud
+            const rawLocal = await readLocalRecords();
+            const localRecords = [];
+            for (const r of rawLocal) {
+                if (r && r.id && isDeleted(r.id)) {
+                    await deleteRecordLocalOnly(r.id);
+                } else if (r && r.id) {
+                    localRecords.push(r);
+                }
+            }
+
+            const localMap = new Map(localRecords.map(r => [r.id, r]));
+            const cloudMap = new Map(
+                (cloudRecords || [])
+                    .filter(r => r && r.id && !isDeleted(r.id))
+                    .map(r => [r.id, r])
+            );
+
+            // Jika cloud kosong tapi lokal punya data yang valid (bukan data terhapus), dorong ke cloud
             if (cloudMap.size === 0 && localMap.size > 0) {
                 if (typeof window.syncRecordToFirebaseCloud === 'function') {
                     for (const rec of localMap.values()) {
@@ -856,13 +990,13 @@
                 const localRec = localMap.get(id);
                 if (localRec && (localRec.updatedAt || localRec.createdAt || 0) > (cloudRec.updatedAt || cloudRec.createdAt || 0)) {
                     mergedMap.set(id, localRec);
-                    await saveRecordToDB(localRec);
+                    await saveRecordLocalOnly(localRec);
                     if (typeof window.syncRecordToFirebaseCloud === 'function') {
                         try { await window.syncRecordToFirebaseCloud(localRec); } catch (_) {}
                     }
                 } else {
                     mergedMap.set(id, cloudRec);
-                    await saveRecordToDB(cloudRec);
+                    await saveRecordLocalOnly(cloudRec);
                 }
             }
 
@@ -880,6 +1014,9 @@
         };
 
         function saveRecordToDB(record) {
+            if (record && record.id && typeof window.unmarkRecordDeletedLocally === 'function') {
+                window.unmarkRecordDeletedLocally(record.id);
+            }
             return new Promise((resolve, reject) => {
                 const tx = dbInstance.transaction(STORE_NAME, 'readwrite');
                 const store = tx.objectStore(STORE_NAME);
@@ -899,6 +1036,9 @@
         }
 
         function deleteRecordFromDB(id) {
+            if (typeof window.markRecordDeletedLocally === 'function') {
+                window.markRecordDeletedLocally(id);
+            }
             return new Promise((resolve, reject) => {
                 const tx = dbInstance.transaction(STORE_NAME, 'readwrite');
                 const store = tx.objectStore(STORE_NAME);
@@ -918,6 +1058,10 @@
         }
 
         function clearAllDB() {
+            const currentIds = allRecords.map(r => r.id).filter(Boolean);
+            if (typeof window.markRecordDeletedLocally === 'function') {
+                currentIds.forEach(id => window.markRecordDeletedLocally(id));
+            }
             return new Promise((resolve, reject) => {
                 const tx = dbInstance.transaction(STORE_NAME, 'readwrite');
                 const store = tx.objectStore(STORE_NAME);
@@ -925,7 +1069,7 @@
                 req.onsuccess = async () => {
                     if (typeof window.clearAllFirebaseCloud === 'function') {
                         try {
-                            await window.clearAllFirebaseCloud();
+                            await window.clearAllFirebaseCloud(currentIds);
                         } catch (err) {
                             console.warn('Gagal mengosongkan Firebase Cloud:', err);
                         }
@@ -1215,8 +1359,14 @@
             showToast('Edit data dibatalkan.', 'info');
         }
 
+        let savedTableScrollLeft = 0;
+
         function renderDataList() {
             const container = document.getElementById('dataContainer');
+            const existingScroller = container.querySelector('.table-scroll-wrapper');
+            if (existingScroller) {
+                savedTableScrollLeft = existingScroller.scrollLeft;
+            }
             const badge = document.getElementById('totalRecordsBadge');
             const keyword = (document.getElementById('searchInput').value || '').toLowerCase().trim();
 
@@ -1303,7 +1453,7 @@
             });
 
             container.innerHTML =
-                '<div class="overflow-x-auto rounded-lg border border-[#334155]">' +
+                '<div id="tableScrollWrapper" class="table-scroll-wrapper rounded-lg border border-[#334155]">' +
                     '<table class="w-full text-left border-collapse">' +
                         '<thead>' +
                             '<tr class="bg-[#0f172a] text-slate-200 text-xs uppercase tracking-wider border-b border-[#334155]">' +
@@ -1326,6 +1476,14 @@
                         '</tbody>' +
                     '</table>' +
                 '</div>';
+
+            const newScroller = document.getElementById('tableScrollWrapper');
+            if (newScroller) {
+                newScroller.scrollLeft = savedTableScrollLeft;
+                newScroller.addEventListener('scroll', () => {
+                    savedTableScrollLeft = newScroller.scrollLeft;
+                }, { passive: true });
+            }
         }
 
         function viewRecord(id) {
@@ -1489,20 +1647,18 @@
 
             showConfirmModal(
                 'Peringatan Hapus Semua Data (1/2)',
-                'Anda akan menghapus SELURUH (' + allRecords.length + ') data pelanggan beserta semua foto dokumentasi di server lokal. Lanjutkan?',
+                'Anda akan menghapus SELURUH (' + allRecords.length + ') data pelanggan beserta semua foto dokumentasi. Lanjutkan?',
                 () => {
-                    setTimeout(() => {
-                        showConfirmModal(
-                            'KONFIRMASI AKHIR (2/2)',
-                            'TINDAKAN INI PERMANEN! Pastikan Anda sudah melakukan EKSPOR JSON terlebih dahulu. Yakin hapus semua ' + allRecords.length + ' data sekarang?',
-                            async () => {
-                                await clearAllDB();
-                                resetForm();
-                                await loadAllRecords();
-                                showToast('Seluruh data di server lokal telah dihapus bersih.', 'success');
-                            }
-                        );
-                    }, 200);
+                    showConfirmModal(
+                        'KONFIRMASI AKHIR (2/2)',
+                        'TINDAKAN INI PERMANEN! Pastikan Anda sudah melakukan EKSPOR JSON terlebih dahulu. Yakin hapus semua ' + allRecords.length + ' data sekarang?',
+                        async () => {
+                            await clearAllDB();
+                            resetForm();
+                            await loadAllRecords();
+                            showToast('Seluruh data telah dihapus bersih.', 'success');
+                        }
+                    );
                 }
             );
         }
