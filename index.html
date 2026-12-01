@@ -40,30 +40,8 @@
             -moz-appearance: textfield;
         }
         ::-webkit-scrollbar {
-            width: 10px;
-            height: 12px;
-        }
-        .table-scroll-wrapper {
-            overflow-x: auto;
-            overflow-y: visible;
-            overflow-anchor: none;
-            scrollbar-width: auto;
-            scrollbar-color: #10b981 #0f172a;
-        }
-        .table-scroll-wrapper::-webkit-scrollbar {
-            height: 14px;
-        }
-        .table-scroll-wrapper::-webkit-scrollbar-track {
-            background: #0f172a;
-            border-top: 1px solid #334155;
-        }
-        .table-scroll-wrapper::-webkit-scrollbar-thumb {
-            background: #475569;
-            border-radius: 6px;
-            border: 2px solid #0f172a;
-        }
-        .table-scroll-wrapper::-webkit-scrollbar-thumb:hover {
-            background: #10b981;
+            width: 7px;
+            height: 7px;
         }
         ::-webkit-scrollbar-track {
             background: #0f172a; 
@@ -99,43 +77,14 @@
                     <p class="text-xs font-medium text-slate-400">Pendataan &amp; Dokumentasi Teknisi Lapangan</p>
                 </div>
             </div>
-            <div class="flex items-center gap-2 flex-wrap justify-end shrink-0">
-                <button type="button" id="btnForceSync" title="Sinkronkan ulang dengan Firebase Cloud"
-                    class="flex items-center gap-2 bg-[#0f172a] hover:bg-slate-800 px-3 py-1.5 rounded-md border border-[#334155] transition">
-                    <span id="cloudStatusDot" class="w-2.5 h-2.5 rounded-full bg-amber-400 animate-pulse"></span>
-                    <span id="cloudStatusText" class="text-xs font-extrabold text-amber-300">CEK CLOUD...</span>
-                </button>
+            <div class="flex items-center gap-2 bg-[#0f172a] px-3 py-1.5 rounded-md border border-[#334155] shrink-0">
+                <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+                <span class="text-xs font-bold text-slate-200">SERVER AKTIF</span>
             </div>
         </div>
     </header>
 
     <main class="max-w-[1140px] mx-auto px-3 sm:px-5 pt-4 space-y-5">
-
-        <!-- BANNER PERINGATAN JIKA FIREBASE RULES MASIH TERKUNCI -->
-        <div id="firebaseRulesAlert" class="hidden bg-rose-950/90 border border-rose-500/70 rounded-xl p-4 shadow-lg space-y-2.5">
-            <div class="flex items-start justify-between gap-3">
-                <div class="flex items-center gap-2 text-rose-300">
-                    <svg class="w-5 h-5 shrink-0 text-rose-400" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v3.75m-9.303 3.376c-.866 1.5.217 3.374 1.948 3.374h14.71c1.73 0 2.813-1.874 1.948-3.374L13.949 3.378c-.866-1.5-3.032-1.5-3.898 0L2.697 16.126zM12 15.75h.007v.008H12v-.008z" />
-                    </svg>
-                    <h3 class="text-xs sm:text-sm font-extrabold text-white uppercase">Sinkronisasi HP &amp; PC Tertahan: Izin Write Firebase Masih Terkunci</h3>
-                </div>
-                <button type="button" id="btnCopyFirebaseRules" class="px-3 py-1.5 bg-emerald-600 hover:bg-emerald-500 text-white font-extrabold text-xs rounded-md shrink-0 transition">
-                    Salin Kode Rules
-                </button>
-            </div>
-            <p class="text-xs text-rose-200 leading-relaxed">
-                Data baru/hapus hanya tersimpan di perangkat ini dan belum tembus ke server Firebase. Buka <strong>Firebase Console &rarr; Realtime Database &rarr; Rules</strong>, tempel kode di bawah ini lalu klik <strong>Publish</strong>:
-            </p>
-            <pre class="bg-[#0f172a] border border-rose-500/40 rounded-lg p-2.5 text-xs font-mono text-emerald-300 overflow-x-auto select-all">{
-  "rules": {
-    "pelanggan_wifi": {
-      ".read": true,
-      ".write": true
-    }
-  }
-}</pre>
-        </div>
 
         <!-- CARD FORMULIR UTAMA -->
         <section class="bg-[#1e293b] border border-[#334155] rounded-xl shadow-lg overflow-hidden">
@@ -517,33 +466,27 @@
 
     </main>
 
-    <!-- PANEL LIHAT DATA LENGKAP (UKURAN BESAR SETARA EDIT DATA) -->
-    <div id="viewModal" class="fixed inset-0 z-50 hidden bg-[#0f172a] overflow-y-auto pb-10">
-        <div class="max-w-[1140px] mx-auto px-3 sm:px-5 pt-4">
-            <div class="bg-[#1e293b] border border-sky-500/40 rounded-xl shadow-2xl overflow-hidden">
-                <div class="bg-slate-800 px-4 sm:px-5 py-3.5 border-b border-[#334155] flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
-                    <div class="flex items-center gap-2.5 flex-wrap">
-                        <span class="bg-blue-600 text-white font-extrabold px-2.5 py-1 rounded text-xs uppercase tracking-wide">LIHAT DATA</span>
-                        <h3 class="text-sm sm:text-base font-extrabold text-white uppercase tracking-wide">DETAIL DATA PELANGGAN NSNET</h3>
-                    </div>
-                    <div class="flex items-center gap-2">
-                        <button type="button" id="btnCopyDetailWa" class="px-3.5 py-2 bg-emerald-600 hover:bg-emerald-500 text-white font-bold rounded-md text-xs sm:text-sm transition">
-                            Salin Info
-                        </button>
-                        <button type="button" id="btnCloseViewTop" class="px-3.5 py-2 bg-slate-700 hover:bg-rose-600 text-white font-bold rounded-md text-xs sm:text-sm transition flex items-center gap-1.5">
-                            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
-                                <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
-                            </svg>
-                            <span>Tutup</span>
-                        </button>
-                    </div>
-                </div>
-                <div id="viewModalContent" class="p-4 sm:p-6 space-y-5"></div>
-                <div class="bg-slate-800/80 px-4 sm:px-6 py-4 border-t border-[#334155] flex justify-end">
-                    <button type="button" id="btnCloseViewBottom" class="px-5 py-2.5 bg-slate-700 hover:bg-slate-600 text-white font-extrabold text-xs sm:text-sm rounded-lg border border-slate-500 transition">
-                        Tutup Detail
+    <!-- MODAL LIHAT DATA LENGKAP -->
+    <div id="viewModal" class="fixed inset-0 z-50 hidden bg-slate-950/85 backdrop-blur-sm overflow-y-auto p-3 sm:p-5">
+        <div class="max-w-3xl mx-auto bg-[#1e293b] border border-[#334155] rounded-xl shadow-2xl overflow-hidden my-3">
+            <div class="bg-slate-800 px-4 py-3 border-b border-[#334155] flex items-center justify-between gap-2">
+                <h3 class="text-sm sm:text-base font-extrabold text-white">DETAIL DATA PELANGGAN NSNET</h3>
+                <div class="flex items-center gap-1.5">
+                    <button type="button" id="btnCopyDetailWa" class="px-3 py-1.5 bg-emerald-600 hover:bg-emerald-500 text-white font-bold rounded-md text-xs transition">
+                        Salin Info
+                    </button>
+                    <button type="button" id="btnCloseViewTop" class="p-1.5 bg-slate-700 hover:bg-rose-600 text-white rounded-md transition">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+                        </svg>
                     </button>
                 </div>
+            </div>
+            <div id="viewModalContent" class="p-4 sm:p-5 space-y-4"></div>
+            <div class="bg-slate-800/70 px-4 py-3 border-t border-[#334155] flex justify-end">
+                <button type="button" id="btnCloseViewBottom" class="px-4 py-1.5 bg-slate-700 hover:bg-slate-600 text-white font-bold text-xs rounded-md transition">
+                    Tutup Detail
+                </button>
             </div>
         </div>
     </div>
@@ -577,224 +520,6 @@
             </div>
         </div>
     </div>
-
-    <script type="module">
-      // Import the functions you need from the SDKs you need
-      import { initializeApp } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-app.js";
-      import { getAnalytics } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-analytics.js";
-      import { getDatabase, ref, set, remove, onValue, get } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-database.js";
-      // TODO: Add SDKs for Firebase products that you want to use
-      // https://firebase.google.com/docs/web/setup#available-libraries
-
-      // Your web app's Firebase configuration
-      // For Firebase JS SDK v7.20.0 and later, measurementId is optional
-      const firebaseConfig = {
-        apiKey: "AIzaSyBKeQam0wfPuR9PKOAjYWRUHx1J67ZDh5c",
-        authDomain: "formulir-pemasangan-wifi-nsnet.firebaseapp.com",
-        databaseURL: "https://formulir-pemasangan-wifi-nsnet-default-rtdb.asia-southeast1.firebasedatabase.app",
-        projectId: "formulir-pemasangan-wifi-nsnet",
-        storageBucket: "formulir-pemasangan-wifi-nsnet.firebasestorage.app",
-        messagingSenderId: "215933466104",
-        appId: "1:215933466104:web:b82a4f13711917e0aed20d",
-        measurementId: "G-1CEEMN41J5"
-      };
-
-      // Initialize Firebase
-      const app = initializeApp(firebaseConfig);
-      const analytics = getAnalytics(app);
-      const db = getDatabase(app);
-      const rtdbRef = ref(db, "pelanggan_wifi");
-
-      window.firebaseApp = app;
-      window.firebaseAnalytics = analytics;
-      window.firebaseDb = db;
-
-      let isApplyingCloudSnapshot = false;
-      const DELETED_TOMBSTONE_KEY = "NSNET_DELETED_TOMBSTONES_V1";
-
-      function getDeletedTombstones() {
-        try {
-          const raw = localStorage.getItem(DELETED_TOMBSTONE_KEY);
-          const arr = raw ? JSON.parse(raw) : [];
-          return new Set(Array.isArray(arr) ? arr : []);
-        } catch (_) {
-          return new Set();
-        }
-      }
-
-      function saveDeletedTombstones(setObj) {
-        try {
-          localStorage.setItem(DELETED_TOMBSTONE_KEY, JSON.stringify(Array.from(setObj)));
-        } catch (_) {}
-      }
-
-      window.markRecordDeletedLocally = function(id) {
-        if (!id) return;
-        const t = getDeletedTombstones();
-        t.add(id);
-        saveDeletedTombstones(t); window.__lastCloudSig = "";
-      };
-
-      window.unmarkRecordDeletedLocally = function(id) {
-        if (!id) return;
-        const t = getDeletedTombstones();
-        if (t.delete(id)) {
-          saveDeletedTombstones(t); window.__lastCloudSig = "";
-        }
-      };
-
-      window.isRecordDeletedLocally = function(id) {
-        if (!id) return false;
-        return getDeletedTombstones().has(id);
-      };
-
-      function setCloudStatusUI(state, customMsg) {
-        const dot = document.getElementById("cloudStatusDot");
-        const txt = document.getElementById("cloudStatusText");
-        const alertBox = document.getElementById("firebaseRulesAlert");
-        if (!dot || !txt) return;
-
-        if (state === "connected") {
-          dot.className = "w-2.5 h-2.5 rounded-full bg-emerald-400 animate-pulse";
-          txt.className = "text-xs font-extrabold text-emerald-300";
-          txt.textContent = customMsg || "CLOUD SINKRON";
-          if (alertBox) alertBox.classList.add("hidden");
-        } else if (state === "denied") {
-          dot.className = "w-2.5 h-2.5 rounded-full bg-rose-500";
-          txt.className = "text-xs font-extrabold text-rose-300";
-          txt.textContent = customMsg || "RULES TERKUNCI";
-          if (alertBox) alertBox.classList.remove("hidden");
-        } else {
-          dot.className = "w-2.5 h-2.5 rounded-full bg-amber-400 animate-pulse";
-          txt.className = "text-xs font-extrabold text-amber-300";
-          txt.textContent = customMsg || "OFFLINE / CEK...";
-        }
-      }
-
-      function handleFirebaseWriteError(err) {
-        const msg = String(err?.code || err?.message || err || "");
-        if (msg.toLowerCase().includes("permission_denied") || msg.toLowerCase().includes("permission denied")) {
-          setCloudStatusUI("denied", "RULES TERKUNCI");
-          if (typeof window.showToast === "function") {
-            window.showToast("Izin Write Firebase terkunci! Buka Rules di Firebase Console agar HP & PC sinkron.", "error");
-          }
-        } else {
-          setCloudStatusUI("offline", "CLOUD OFFLINE");
-        }
-      }
-
-      onValue(ref(db, ".info/connected"), (snap) => {
-        if (snap.val() === true) {
-          const alertBox = document.getElementById("firebaseRulesAlert");
-          if (alertBox && !alertBox.classList.contains("hidden")) {
-            setCloudStatusUI("denied", "RULES TERKUNCI");
-          } else {
-            setCloudStatusUI("connected", "CLOUD SINKRON");
-          }
-        } else {
-          setCloudStatusUI("offline", "OFFLINE LOKAL");
-        }
-      });
-
-      window.syncRecordToFirebaseCloud = async function(record) {
-        if (!record || !record.id) return;
-        window.unmarkRecordDeletedLocally(record.id); window.__lastCloudSig = "";
-        try {
-          await set(ref(db, "pelanggan_wifi/" + record.id), record);
-          setCloudStatusUI("connected", "CLOUD SINKRON");
-        } catch (err) {
-          handleFirebaseWriteError(err);
-          throw err;
-        }
-      };
-
-      window.deleteRecordFromFirebaseCloud = async function(id) {
-        if (!id) return;
-        window.markRecordDeletedLocally(id); window.__lastCloudSig = "";
-        try {
-          await remove(ref(db, "pelanggan_wifi/" + id));
-          setCloudStatusUI("connected", "CLOUD SINKRON");
-        } catch (err) {
-          handleFirebaseWriteError(err);
-          throw err;
-        }
-      };
-
-      window.clearAllFirebaseCloud = async function(ids = []) {
-        const t = getDeletedTombstones();
-        (ids || []).forEach(id => { if (id) t.add(id); });
-        saveDeletedTombstones(t); window.__lastCloudSig = "";
-        try {
-          await remove(rtdbRef);
-          setCloudStatusUI("connected", "CLOUD SINKRON");
-        } catch (err) {
-          handleFirebaseWriteError(err);
-          throw err;
-        }
-      };
-
-      async function processCloudSnapshot(snapshot) {
-        if (isApplyingCloudSnapshot) return;
-        if (typeof window.handleFirebaseCloudSnapshot !== "function") return;
-        const val = snapshot.val();
-        const tombstones = getDeletedTombstones();
-        const cloudRecords = [];
-
-        if (val && typeof val === "object") {
-          for (const [key, item] of Object.entries(val)) {
-            if (!item || typeof item !== "object") continue;
-            const recId = item.id || key;
-            if (tombstones.has(recId) || tombstones.has(key)) {
-              try {
-                await remove(ref(db, "pelanggan_wifi/" + key));
-                setCloudStatusUI("connected", "CLOUD SINKRON");
-              } catch (err) {
-                handleFirebaseWriteError(err);
-              }
-              continue;
-            }
-            cloudRecords.push({ ...item, id: recId });
-          }
-        }
-
-        const nextCloudSig = JSON.stringify(cloudRecords.map(r => [r.id, r.updatedAt || r.createdAt || 0]));
-        if (nextCloudSig === window.__lastCloudSig) {
-          return;
-        }
-        window.__lastCloudSig = nextCloudSig;
-
-        isApplyingCloudSnapshot = true;
-        try {
-          await window.handleFirebaseCloudSnapshot(cloudRecords);
-        } finally {
-          isApplyingCloudSnapshot = false;
-        }
-      }
-
-      window.forceSyncFirebaseNow = async function() {
-        try {
-          setCloudStatusUI("offline", "SINKRONISASI...");
-          const snap = await get(rtdbRef);
-          await processCloudSnapshot(snap);
-          const alertBox = document.getElementById("firebaseRulesAlert");
-          if (!alertBox || alertBox.classList.contains("hidden")) {
-            setCloudStatusUI("connected", "CLOUD SINKRON");
-            if (typeof window.showToast === "function") {
-              window.showToast("Sinkronisasi Firebase Cloud selesai!", "success");
-            }
-          }
-        } catch (err) {
-          handleFirebaseWriteError(err);
-        }
-      };
-
-      onValue(rtdbRef, async (snapshot) => {
-        await processCloudSnapshot(snapshot);
-      }, (err) => {
-        console.warn("Firebase Realtime Database listener:", err);
-        handleFirebaseWriteError(err);
-      });
-    </script>
 
     <script>
         const DB_NAME = 'NSNET_WIFI_SERVER_DB';
@@ -956,44 +681,7 @@
             document.getElementById('importCsvInput').addEventListener('change', importCSV);
 
             document.getElementById('btnDeleteAll').addEventListener('click', confirmDeleteAll);
-            document.getElementById('searchInput').addEventListener('input', () => {
-                savedTableScrollLeft = 0;
-                renderDataList();
-            });
-
-            const btnForceSync = document.getElementById('btnForceSync');
-            if (btnForceSync) {
-                btnForceSync.addEventListener('click', () => {
-                    if (typeof window.forceSyncFirebaseNow === 'function') {
-                        window.forceSyncFirebaseNow();
-                    }
-                });
-            }
-
-            const btnCopyRules = document.getElementById('btnCopyFirebaseRules');
-            if (btnCopyRules) {
-                btnCopyRules.addEventListener('click', () => {
-                    const rulesCode = JSON.stringify({
-                        rules: {
-                            pelanggan_wifi: {
-                                ".read": true,
-                                ".write": true
-                            }
-                        }
-                    }, null, 2);
-                    const ta = document.createElement('textarea');
-                    ta.value = rulesCode;
-                    document.body.appendChild(ta);
-                    ta.select();
-                    try {
-                        document.execCommand('copy');
-                        showToast('Kode Firebase Rules berhasil disalin! Tempel di tab Rules Firebase Console.', 'success');
-                    } catch (_) {
-                        showToast('Gagal menyalin kode rules.', 'error');
-                    }
-                    document.body.removeChild(ta);
-                });
-            }
+            document.getElementById('searchInput').addEventListener('input', renderDataList);
 
             document.getElementById('btnCloseViewTop').addEventListener('click', closeViewModal);
             document.getElementById('btnCloseViewBottom').addEventListener('click', closeViewModal);
@@ -1049,185 +737,47 @@
             });
         }
 
-        function readLocalRecords() {
+        function loadAllRecords() {
             return new Promise((resolve, reject) => {
                 if (!dbInstance) return resolve([]);
                 const tx = dbInstance.transaction(STORE_NAME, 'readonly');
                 const store = tx.objectStore(STORE_NAME);
                 const req = store.getAll();
-                req.onsuccess = () => resolve(req.result || []);
+                req.onsuccess = () => {
+                    allRecords = (req.result || []).sort((a, b) => (b.updatedAt || b.createdAt) - (a.updatedAt || a.createdAt));
+                    renderDataList();
+                    resolve(allRecords);
+                };
                 req.onerror = () => reject(req.error);
             });
         }
-
-        let lastRenderedSignature = '';
-
-        function computeRecordsSignature(list) {
-            return (list || []).map(r => [
-                r.id, r.updatedAt || r.createdAt || 0, r.nik, r.namaLengkap,
-                r.jenisKelamin, r.pekerjaan, r.nomorHp, r.koordinat,
-                r.titikPenarikan, r.alamatLengkap, r.tanggalPemasangan,
-                (r.fotoKtp || '').length, (r.fotoRumah || '').length, (r.fotoAlat || '').length
-            ].join('|')).join(';;');
-        }
-
-        function refreshRecordsView(records) {
-            const sorted = (records || []).sort((a, b) => (b.updatedAt || b.createdAt) - (a.updatedAt || a.createdAt));
-            const sig = computeRecordsSignature(sorted);
-            allRecords = sorted;
-            if (sig !== lastRenderedSignature) {
-                lastRenderedSignature = sig;
-                renderDataList();
-            }
-            return allRecords;
-        }
-
-        async function loadAllRecords() {
-            if (!dbInstance) return [];
-            const localRecords = await readLocalRecords();
-            return refreshRecordsView(localRecords);
-        }
-
-        function saveRecordLocalOnly(record) {
-            return new Promise((resolve, reject) => {
-                const tx = dbInstance.transaction(STORE_NAME, 'readwrite');
-                const store = tx.objectStore(STORE_NAME);
-                const req = store.put(record);
-                req.onsuccess = () => resolve();
-                req.onerror = () => reject(req.error);
-            });
-        }
-
-        function deleteRecordLocalOnly(id) {
-            return new Promise((resolve, reject) => {
-                const tx = dbInstance.transaction(STORE_NAME, 'readwrite');
-                const store = tx.objectStore(STORE_NAME);
-                const req = store.delete(id);
-                req.onsuccess = () => resolve();
-                req.onerror = () => reject(req.error);
-            });
-        }
-
-        window.handleFirebaseCloudSnapshot = async function(cloudRecords) {
-            if (!dbInstance) return;
-            const isDeleted = (id) => typeof window.isRecordDeletedLocally === 'function' && window.isRecordDeletedLocally(id);
-
-            const rawLocal = await readLocalRecords();
-            const localRecords = [];
-            for (const r of rawLocal) {
-                if (r && r.id && isDeleted(r.id)) {
-                    await deleteRecordLocalOnly(r.id);
-                } else if (r && r.id) {
-                    localRecords.push(r);
-                }
-            }
-
-            const localMap = new Map(localRecords.map(r => [r.id, r]));
-            const cloudMap = new Map(
-                (cloudRecords || [])
-                    .filter(r => r && r.id && !isDeleted(r.id))
-                    .map(r => [r.id, r])
-            );
-
-            // Jadikan Cloud sebagai sumber kebenaran utama (authoritative) saat online
-            // sehingga jika data dihapus di HP, otomatis ikut terhapus di PC & sebaliknya!
-            const mergedMap = new Map();
-            for (const [id, cloudRec] of cloudMap.entries()) {
-                const localRec = localMap.get(id);
-                if (localRec && (localRec.updatedAt || localRec.createdAt || 0) > (cloudRec.updatedAt || cloudRec.createdAt || 0)) {
-                    mergedMap.set(id, localRec);
-                    await saveRecordLocalOnly(localRec);
-                    if (typeof window.syncRecordToFirebaseCloud === 'function') {
-                        try { await window.syncRecordToFirebaseCloud(localRec); } catch (_) {}
-                    }
-                } else {
-                    mergedMap.set(id, cloudRec);
-                    await saveRecordLocalOnly(cloudRec);
-                }
-            }
-
-            // Hapus dari IndexedDB lokal jika record sudah tidak ada di cloud (dihapus dari HP/PC lain)
-            for (const [id, localRec] of localMap.entries()) {
-                if (!cloudMap.has(id)) {
-                    // Jika record baru saja dibuat < 8 detik lalu di perangkat ini dan belum sempat naik ke cloud, dorong ke cloud
-                    const ageMs = Date.now() - (localRec.updatedAt || localRec.createdAt || 0);
-                    if (ageMs < 8000) {
-                        mergedMap.set(id, localRec);
-                        if (typeof window.syncRecordToFirebaseCloud === 'function') {
-                            try { await window.syncRecordToFirebaseCloud(localRec); } catch (_) {}
-                        }
-                    } else {
-                        await deleteRecordLocalOnly(id);
-                    }
-                }
-            }
-
-            refreshRecordsView(Array.from(mergedMap.values()));
-        };
 
         function saveRecordToDB(record) {
-            if (record && record.id && typeof window.unmarkRecordDeletedLocally === 'function') {
-                window.unmarkRecordDeletedLocally(record.id); window.__lastCloudSig = "";
-            }
             return new Promise((resolve, reject) => {
                 const tx = dbInstance.transaction(STORE_NAME, 'readwrite');
                 const store = tx.objectStore(STORE_NAME);
                 const req = store.put(record);
-                req.onsuccess = async () => {
-                    if (typeof window.syncRecordToFirebaseCloud === 'function') {
-                        try {
-                            await window.syncRecordToFirebaseCloud(record);
-                        } catch (err) {
-                            console.warn('Sinkronisasi Firebase tertunda (tersimpan lokal):', err);
-                        }
-                    }
-                    resolve();
-                };
+                req.onsuccess = () => resolve();
                 req.onerror = () => reject(req.error);
             });
         }
 
         function deleteRecordFromDB(id) {
-            if (typeof window.markRecordDeletedLocally === 'function') {
-                window.markRecordDeletedLocally(id); window.__lastCloudSig = "";
-            }
             return new Promise((resolve, reject) => {
                 const tx = dbInstance.transaction(STORE_NAME, 'readwrite');
                 const store = tx.objectStore(STORE_NAME);
                 const req = store.delete(id);
-                req.onsuccess = async () => {
-                    if (typeof window.deleteRecordFromFirebaseCloud === 'function') {
-                        try {
-                            await window.deleteRecordFromFirebaseCloud(id);
-                        } catch (err) {
-                            console.warn('Gagal menghapus di Firebase Cloud:', err);
-                        }
-                    }
-                    resolve();
-                };
+                req.onsuccess = () => resolve();
                 req.onerror = () => reject(req.error);
             });
         }
 
         function clearAllDB() {
-            const currentIds = allRecords.map(r => r.id).filter(Boolean);
-            if (typeof window.markRecordDeletedLocally === 'function') {
-                currentIds.forEach(id => window.markRecordDeletedLocally(id));
-            }
             return new Promise((resolve, reject) => {
                 const tx = dbInstance.transaction(STORE_NAME, 'readwrite');
                 const store = tx.objectStore(STORE_NAME);
                 const req = store.clear();
-                req.onsuccess = async () => {
-                    if (typeof window.clearAllFirebaseCloud === 'function') {
-                        try {
-                            await window.clearAllFirebaseCloud(currentIds);
-                        } catch (err) {
-                            console.warn('Gagal mengosongkan Firebase Cloud:', err);
-                        }
-                    }
-                    resolve();
-                };
+                req.onsuccess = () => resolve();
                 req.onerror = () => reject(req.error);
             });
         }
@@ -1511,14 +1061,8 @@
             showToast('Edit data dibatalkan.', 'info');
         }
 
-        let savedTableScrollLeft = 0;
-
         function renderDataList() {
             const container = document.getElementById('dataContainer');
-            const existingScroller = container.querySelector('.table-scroll-wrapper');
-            if (existingScroller) {
-                savedTableScrollLeft = existingScroller.scrollLeft;
-            }
             const badge = document.getElementById('totalRecordsBadge');
             const keyword = (document.getElementById('searchInput').value || '').toLowerCase().trim();
 
@@ -1605,7 +1149,7 @@
             });
 
             container.innerHTML =
-                '<div id="tableScrollWrapper" class="table-scroll-wrapper rounded-lg border border-[#334155]">' +
+                '<div class="overflow-x-auto rounded-lg border border-[#334155]">' +
                     '<table class="w-full text-left border-collapse">' +
                         '<thead>' +
                             '<tr class="bg-[#0f172a] text-slate-200 text-xs uppercase tracking-wider border-b border-[#334155]">' +
@@ -1628,14 +1172,6 @@
                         '</tbody>' +
                     '</table>' +
                 '</div>';
-
-            const newScroller = document.getElementById('tableScrollWrapper');
-            if (newScroller) {
-                newScroller.scrollLeft = savedTableScrollLeft;
-                newScroller.addEventListener('scroll', () => {
-                    savedTableScrollLeft = newScroller.scrollLeft;
-                }, { passive: true });
-            }
         }
 
         function viewRecord(id) {
@@ -1649,17 +1185,17 @@
             const renderDetailPhoto = (src, title, fileSuffix) => {
                 if (src) {
                     const dlName = 'NSNET_' + fileSuffix + '_' + cleanBaseName + '.jpg';
-                    return '<div class="bg-[#0f172a] border border-[#334155] rounded-lg p-3 flex flex-col">' +
-                        '<p class="text-xs sm:text-[13px] font-extrabold text-slate-200 mb-2.5 text-center">' + title + '</p>' +
-                        '<img src="' + src + '" alt="' + title + '" data-modal-action="zoom" data-src="' + src + '" data-title="' + title + '" class="w-full h-44 sm:h-52 object-cover rounded-md cursor-pointer hover:opacity-90 transition border border-slate-800">' +
-                        '<div class="mt-2.5 grid grid-cols-2 gap-2">' +
-                            '<button type="button" data-modal-action="zoom" data-src="' + src + '" data-title="' + title + '" class="py-2 px-2.5 bg-cyan-600 hover:bg-cyan-500 text-white font-bold rounded-md text-xs transition text-center">Perbesar Foto</button>' +
-                            '<button type="button" data-modal-action="download" data-src="' + src + '" data-filename="' + dlName + '" class="py-2 px-2.5 bg-emerald-600 hover:bg-emerald-500 text-white font-bold rounded-md text-xs transition text-center">Unduh Foto</button>' +
+                    return '<div class="bg-[#0f172a] border border-[#334155] rounded-lg p-2.5 flex flex-col">' +
+                        '<p class="text-xs font-extrabold text-slate-300 mb-2 text-center">' + title + '</p>' +
+                        '<img src="' + src + '" alt="' + title + '" data-modal-action="zoom" data-src="' + src + '" data-title="' + title + '" class="w-full h-36 object-cover rounded cursor-pointer hover:opacity-90 transition border border-slate-800">' +
+                        '<div class="mt-2 grid grid-cols-2 gap-1.5">' +
+                            '<button type="button" data-modal-action="zoom" data-src="' + src + '" data-title="' + title + '" class="py-1.5 px-2 bg-cyan-600 hover:bg-cyan-500 text-white font-bold rounded text-[11px] transition text-center">Perbesar Foto</button>' +
+                            '<button type="button" data-modal-action="download" data-src="' + src + '" data-filename="' + dlName + '" class="py-1.5 px-2 bg-emerald-600 hover:bg-emerald-500 text-white font-bold rounded text-[11px] transition text-center">Unduh Foto</button>' +
                         '</div>' +
                     '</div>';
                 }
-                return '<div class="bg-[#0f172a] border border-slate-800 rounded-lg p-3 flex flex-col items-center justify-center h-56 text-slate-600">' +
-                    '<p class="text-xs sm:text-[13px] font-extrabold text-slate-500 mb-1">' + title + '</p>' +
+                return '<div class="bg-[#0f172a] border border-slate-800 rounded-lg p-2.5 flex flex-col items-center justify-center h-44 text-slate-600">' +
+                    '<p class="text-xs font-extrabold text-slate-500 mb-1">' + title + '</p>' +
                     '<span class="text-xs font-semibold">Tidak ada foto</span>' +
                 '</div>';
             };
@@ -1669,57 +1205,57 @@
             const safeCoord = escapeHtml(item.koordinat || '');
 
             const content =
-                '<div class="grid grid-cols-1 md:grid-cols-3 gap-3.5 text-xs sm:text-sm">' +
-                    '<div class="bg-[#0f172a] p-3.5 rounded-lg border border-slate-800">' +
-                        '<span class="text-xs font-bold text-slate-400 block mb-1">1. NOMOR INDUK KEPENDUDUKAN (NIK)</span>' +
+                '<div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs sm:text-sm">' +
+                    '<div class="bg-[#0f172a] p-3 rounded-lg border border-slate-800">' +
+                        '<span class="text-[11px] font-bold text-slate-400 block">NOMOR INDUK KEPENDUDUKAN (NIK)</span>' +
                         '<span class="font-mono text-sm sm:text-base font-extrabold text-emerald-400">' + escapeHtml(item.nik) + '</span>' +
                     '</div>' +
-                    '<div class="bg-[#0f172a] p-3.5 rounded-lg border border-slate-800">' +
-                        '<span class="text-xs font-bold text-slate-400 block mb-1">2. NAMA LENGKAP</span>' +
+                    '<div class="bg-[#0f172a] p-3 rounded-lg border border-slate-800">' +
+                        '<span class="text-[11px] font-bold text-slate-400 block">NAMA LENGKAP</span>' +
                         '<span class="text-sm sm:text-base font-extrabold text-white">' + safeName + '</span>' +
                     '</div>' +
-                    '<div class="bg-[#0f172a] p-3.5 rounded-lg border border-slate-800">' +
-                        '<span class="text-xs font-bold text-slate-400 block mb-1">3. JENIS KELAMIN</span>' +
-                        '<span class="text-sm font-bold text-slate-100">' + escapeHtml(item.jenisKelamin) + '</span>' +
+                    '<div class="bg-[#0f172a] p-3 rounded-lg border border-slate-800">' +
+                        '<span class="text-[11px] font-bold text-slate-400 block">JENIS KELAMIN</span>' +
+                        '<span class="font-bold text-slate-100">' + escapeHtml(item.jenisKelamin) + '</span>' +
                     '</div>' +
-                    '<div class="bg-[#0f172a] p-3.5 rounded-lg border border-slate-800">' +
-                        '<span class="text-xs font-bold text-slate-400 block mb-1">4. PEKERJAAN</span>' +
-                        '<span class="text-sm font-bold text-slate-100">' + escapeHtml(item.pekerjaan || '-') + '</span>' +
+                    '<div class="bg-[#0f172a] p-3 rounded-lg border border-slate-800">' +
+                        '<span class="text-[11px] font-bold text-slate-400 block">PEKERJAAN</span>' +
+                        '<span class="font-bold text-slate-100">' + escapeHtml(item.pekerjaan || '-') + '</span>' +
                     '</div>' +
-                    '<div class="md:col-span-2 bg-[#0f172a] p-3.5 rounded-lg border border-slate-800">' +
-                        '<span class="text-xs font-bold text-slate-400 block mb-1">5. TITIK KOORDINAT PEMASANGAN WIFI</span>' +
+                    '<div class="bg-[#0f172a] p-3 rounded-lg border border-slate-800">' +
+                        '<span class="text-[11px] font-bold text-slate-400 block">TANGGAL PEMASANGAN WIFI</span>' +
+                        '<span class="font-bold text-cyan-400">' + formatDateIndo(item.tanggalPemasangan) + '</span>' +
+                    '</div>' +
+                    '<div class="bg-[#0f172a] p-3 rounded-lg border border-slate-800">' +
+                        '<span class="text-[11px] font-bold text-slate-400 block">TITIK PENARIKAN</span>' +
+                        '<span class="font-bold text-amber-400">' + escapeHtml(item.titikPenarikan || '-') + '</span>' +
+                    '</div>' +
+                    '<div class="bg-[#0f172a] p-3 rounded-lg border border-slate-800">' +
+                        '<span class="text-[11px] font-bold text-slate-400 block mb-1">NOMOR HANDPHONE / WHATSAPP</span>' +
                         '<div class="flex items-center justify-between gap-2">' +
-                            '<span class="font-mono font-bold text-slate-200 text-sm truncate">' + (safeCoord || '-') + '</span>' +
-                            (safeCoord ? '<button type="button" data-modal-action="map" data-coord="' + safeCoord + '" class="px-3 py-1.5 bg-blue-600 hover:bg-blue-500 text-white font-bold rounded-md text-xs shrink-0">&#128506; Maps</button>' : '') +
+                            '<span class="font-bold text-white">' + safeHp + '</span>' +
+                            '<button type="button" data-modal-action="wa" data-phone="' + safeHp + '" data-name="' + safeName + '" class="px-2.5 py-1 bg-emerald-600 hover:bg-emerald-500 text-white font-bold rounded text-xs">&#128172; Chat WA</button>' +
                         '</div>' +
                     '</div>' +
-                    '<div class="bg-[#0f172a] p-3.5 rounded-lg border border-slate-800">' +
-                        '<span class="text-xs font-bold text-slate-400 block mb-1">6. TITIK PENARIKAN</span>' +
-                        '<span class="text-sm font-bold text-amber-400">' + escapeHtml(item.titikPenarikan || '-') + '</span>' +
-                    '</div>' +
-                    '<div class="bg-[#0f172a] p-3.5 rounded-lg border border-slate-800">' +
-                        '<span class="text-xs font-bold text-slate-400 block mb-1">8. TANGGAL PEMASANGAN WIFI</span>' +
-                        '<span class="text-sm font-bold text-cyan-400">' + formatDateIndo(item.tanggalPemasangan) + '</span>' +
-                    '</div>' +
-                    '<div class="bg-[#0f172a] p-3.5 rounded-lg border border-slate-800">' +
-                        '<span class="text-xs font-bold text-slate-400 block mb-1">9. NOMOR HANDPHONE / WHATSAPP</span>' +
+                    '<div class="bg-[#0f172a] p-3 rounded-lg border border-slate-800">' +
+                        '<span class="text-[11px] font-bold text-slate-400 block mb-1">TITIK KOORDINAT PEMASANGAN</span>' +
                         '<div class="flex items-center justify-between gap-2">' +
-                            '<span class="text-sm font-bold text-white">' + safeHp + '</span>' +
-                            '<button type="button" data-modal-action="wa" data-phone="' + safeHp + '" data-name="' + safeName + '" class="px-3 py-1.5 bg-emerald-600 hover:bg-emerald-500 text-white font-bold rounded-md text-xs">&#128172; Chat WA</button>' +
+                            '<span class="font-mono font-semibold text-slate-200 text-xs truncate">' + (safeCoord || '-') + '</span>' +
+                            (safeCoord ? '<button type="button" data-modal-action="map" data-coord="' + safeCoord + '" class="px-2.5 py-1 bg-blue-600 hover:bg-blue-500 text-white font-bold rounded text-xs shrink-0">&#128506; Maps</button>' : '') +
                         '</div>' +
                     '</div>' +
-                    '<div class="md:col-span-2 bg-[#0f172a] p-3.5 rounded-lg border border-slate-800">' +
-                        '<span class="text-xs font-bold text-slate-400 block mb-1">7. ALAMAT LENGKAP PEMASANGAN WIFI</span>' +
-                        '<span class="text-sm font-semibold text-slate-100">' + escapeHtml(item.alamatLengkap) + '</span>' +
+                    '<div class="sm:col-span-2 bg-[#0f172a] p-3 rounded-lg border border-slate-800">' +
+                        '<span class="text-[11px] font-bold text-slate-400 block">ALAMAT LENGKAP PEMASANGAN WIFI</span>' +
+                        '<span class="font-semibold text-slate-100">' + escapeHtml(item.alamatLengkap) + '</span>' +
                     '</div>' +
-                    '<div class="bg-[#0f172a] p-3.5 rounded-lg border border-slate-800">' +
-                        '<span class="text-xs font-bold text-slate-400 block mb-1">10. KETERANGAN</span>' +
-                        '<span class="text-sm font-semibold text-slate-200">' + escapeHtml(item.keterangan || '-') + '</span>' +
+                    '<div class="sm:col-span-2 bg-[#0f172a] p-3 rounded-lg border border-slate-800">' +
+                        '<span class="text-[11px] font-bold text-slate-400 block">KETERANGAN</span>' +
+                        '<span class="font-semibold text-slate-200">' + escapeHtml(item.keterangan || '-') + '</span>' +
                     '</div>' +
                 '</div>' +
-                '<div class="border-t border-[#334155] pt-4">' +
-                    '<h4 class="text-xs sm:text-sm font-extrabold text-white mb-3 uppercase tracking-wide">Dokumentasi Foto Pelanggan</h4>' +
-                    '<div class="grid grid-cols-1 sm:grid-cols-3 gap-3.5">' +
+                '<div>' +
+                    '<h4 class="text-xs font-extrabold text-white mb-2 uppercase tracking-wide">Dokumentasi Foto Pelanggan</h4>' +
+                    '<div class="grid grid-cols-1 sm:grid-cols-3 gap-3">' +
                         renderDetailPhoto(item.fotoKtp, '1. FOTO KTP', 'KTP') +
                         renderDetailPhoto(item.fotoRumah, '2. FOTO DEPAN RUMAH', 'RUMAH') +
                         renderDetailPhoto(item.fotoAlat, '3. FOTO ALAT WIFI', 'ALAT_WIFI') +
@@ -1799,18 +1335,20 @@
 
             showConfirmModal(
                 'Peringatan Hapus Semua Data (1/2)',
-                'Anda akan menghapus SELURUH (' + allRecords.length + ') data pelanggan beserta semua foto dokumentasi. Lanjutkan?',
+                'Anda akan menghapus SELURUH (' + allRecords.length + ') data pelanggan beserta semua foto dokumentasi di server lokal. Lanjutkan?',
                 () => {
-                    showConfirmModal(
-                        'KONFIRMASI AKHIR (2/2)',
-                        'TINDAKAN INI PERMANEN! Pastikan Anda sudah melakukan EKSPOR JSON terlebih dahulu. Yakin hapus semua ' + allRecords.length + ' data sekarang?',
-                        async () => {
-                            await clearAllDB();
-                            resetForm();
-                            await loadAllRecords();
-                            showToast('Seluruh data telah dihapus bersih.', 'success');
-                        }
-                    );
+                    setTimeout(() => {
+                        showConfirmModal(
+                            'KONFIRMASI AKHIR (2/2)',
+                            'TINDAKAN INI PERMANEN! Pastikan Anda sudah melakukan EKSPOR JSON terlebih dahulu. Yakin hapus semua ' + allRecords.length + ' data sekarang?',
+                            async () => {
+                                await clearAllDB();
+                                resetForm();
+                                await loadAllRecords();
+                                showToast('Seluruh data di server lokal telah dihapus bersih.', 'success');
+                            }
+                        );
+                    }, 200);
                 }
             );
         }
