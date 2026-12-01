@@ -76,9 +76,9 @@
                     <p class="text-xs font-medium text-slate-400">Pendataan & Dokumentasi Teknisi Lapangan</p>
                 </div>
             </div>
-            <div class="flex items-center gap-2 bg-[#0f172a] px-3 py-1.5 rounded-md border border-[#334155] shrink-0">
-                <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
-                <span class="text-xs font-bold text-slate-200">SERVER AKTIF</span>
+            <div id="serverStatusBadge" class="flex items-center gap-2 bg-[#0f172a] px-3 py-1.5 rounded-md border border-[#334155] shrink-0">
+                <span id="serverStatusDot" class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+                <span id="serverStatusText" class="text-xs font-bold text-slate-200">SERVER AKTIF</span>
             </div>
         </div>
     </header>
@@ -340,55 +340,6 @@
                     </div>
                 </div>
 
-                <!-- SINKRONISASI CLOUD FIREBASE REALTIME DATABASE -->
-                <div class="border-t border-[#334155] pt-3.5">
-                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-1.5 mb-2.5">
-                        <h3 class="text-xs sm:text-sm font-extrabold text-white flex items-center gap-1.5">
-                            <span class="w-2.5 h-2.5 rounded-full bg-amber-400 inline-block"></span>
-                            SINKRONISASI FIREBASE REALTIME DATABASE (CLOUD)
-                        </h3>
-                        <span id="fbStatusBadge" class="text-xs font-bold px-2.5 py-0.5 rounded bg-slate-800 text-slate-300 border border-slate-600">
-                            Belum Terhubung
-                        </span>
-                    </div>
-
-                    <div class="grid grid-cols-1 md:grid-cols-3 gap-2.5 bg-[#0f172a] p-3 rounded-lg border border-[#334155]">
-                        <div>
-                            <label for="fbDbUrl" class="block text-xs font-bold text-slate-300 mb-1">Database URL</label>
-                            <input type="text" id="fbDbUrl"
-                                placeholder="https://formulir-pemasangan-wifi-nsnet-default-rtdb.asia-southeast1.firebasedatabase.app"
-                                class="w-full h-[38px] px-3 py-1.5 bg-[#1e293b] border border-[#334155] focus:border-amber-400 rounded-md text-xs font-semibold text-white placeholder-slate-500 focus:outline-none">
-                        </div>
-                        <div>
-                            <label for="fbPath" class="block text-xs font-bold text-slate-300 mb-1">Path / Node Data</label>
-                            <input type="text" id="fbPath" value="nsnet_pemasangan_wifi"
-                                placeholder="nsnet_pemasangan_wifi"
-                                class="w-full h-[38px] px-3 py-1.5 bg-[#1e293b] border border-[#334155] focus:border-amber-400 rounded-md text-xs font-semibold text-white placeholder-slate-500 focus:outline-none">
-                        </div>
-                        <div>
-                            <label for="fbAuthToken" class="block text-xs font-bold text-slate-300 mb-1">Database Secret / Auth (Opsional)</label>
-                            <input type="password" id="fbAuthToken"
-                                placeholder="Kosongkan jika pakai rules publik / auth"
-                                class="w-full h-[38px] px-3 py-1.5 bg-[#1e293b] border border-[#334155] focus:border-amber-400 rounded-md text-xs font-semibold text-white placeholder-slate-500 focus:outline-none">
-                        </div>
-                    </div>
-
-                    <div class="flex flex-wrap gap-2 mt-2.5">
-                        <button type="button" id="btnFbConnect"
-                            class="px-3 py-2 bg-amber-500 hover:bg-amber-400 text-slate-950 font-extrabold text-xs rounded-md transition">
-                            Hubungkan & Pantau Realtime
-                        </button>
-                        <button type="button" id="btnFbPushAll"
-                            class="px-3 py-2 bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-xs rounded-md transition">
-                            Upload Semua ke Firebase
-                        </button>
-                        <button type="button" id="btnFbPullAll"
-                            class="px-3 py-2 bg-blue-600 hover:bg-blue-500 text-white font-bold text-xs rounded-md transition">
-                            Tarik Data dari Firebase
-                        </button>
-                    </div>
-                </div>
-
                 <!-- TOMBOL AKSI UTAMA (BARIS NORMAL) -->
                 <div id="normalActionRow" class="border-t border-[#334155] pt-3.5">
                     <div class="grid grid-cols-2 sm:grid-cols-5 gap-2.5">
@@ -568,10 +519,18 @@
         </div>
     </div>
 
-    <!-- Firebase SDK v13.4.0 Module + Analytics -->
+    <!-- Firebase SDK (Module) + Integrasi Realtime Database & Analytics -->
     <script type="module">
         import { initializeApp } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-app.js";
         import { getAnalytics, logEvent } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-analytics.js";
+        import {
+            getDatabase,
+            ref,
+            set,
+            get,
+            remove,
+            onValue
+        } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-database.js";
 
         const firebaseConfig = {
             apiKey: "AIzaSyBKeQam0wfPuR9PKOAjYWRUHx1J67ZDh5c",
@@ -588,217 +547,84 @@
         let analytics = null;
         try {
             analytics = getAnalytics(app);
-        } catch (_) {}
+        } catch (_) {
+            // Analytics mungkin tidak aktif pada lingkungan non-browser standar
+        }
 
-        window.NSNET_FIREBASE_DEFAULT_URL = firebaseConfig.databaseURL;
-        window.trackNsnetEvent = function(eventName, params = {}) {
+        const db = getDatabase(app);
+        const pelangganRef = ref(db, "pelanggan_wifi");
+
+        function setServerBadge(mode) {
+            const dot = document.getElementById("serverStatusDot");
+            const text = document.getElementById("serverStatusText");
+            if (!dot || !text) return;
+
+            if (mode === "firebase") {
+                dot.className = "w-2 h-2 rounded-full bg-emerald-400 animate-pulse";
+                text.textContent = "FIREBASE AKTIF";
+            } else if (mode === "offline") {
+                dot.className = "w-2 h-2 rounded-full bg-amber-400";
+                text.textContent = "LOKAL / OFFLINE";
+            } else {
+                dot.className = "w-2 h-2 rounded-full bg-rose-400";
+                text.textContent = "MODE LOKAL";
+            }
+        }
+
+        window.trackNsnetEvent = function (eventName, params = {}) {
             if (!analytics) return;
             try {
                 logEvent(analytics, eventName, params);
             } catch (_) {}
         };
+
+        window.fbSaveRecord = async function (record) {
+            await set(ref(db, "pelanggan_wifi/" + record.id), record);
+        };
+
+        window.fbDeleteRecord = async function (id) {
+            await remove(ref(db, "pelanggan_wifi/" + id));
+        };
+
+        window.fbClearAll = async function () {
+            await remove(pelangganRef);
+        };
+
+        window.fbFetchAllOnce = async function () {
+            const snap = await get(pelangganRef);
+            const val = snap.val();
+            if (!val) return [];
+            return Object.values(val);
+        };
+
+        window.initFirebaseRealtimeSync = function (onDataUpdated) {
+            onValue(
+                pelangganRef,
+                async (snapshot) => {
+                    setServerBadge("firebase");
+                    const val = snapshot.val();
+                    const list = val ? Object.values(val) : [];
+                    if (typeof window.syncRecordsFromCloud === "function") {
+                        await window.syncRecordsFromCloud(list);
+                    } else if (typeof onDataUpdated === "function") {
+                        onDataUpdated(list);
+                    }
+                },
+                (error) => {
+                    console.warn("Firebase Realtime Database listener fallback:", error);
+                    setServerBadge(navigator.onLine ? "error" : "offline");
+                }
+            );
+        };
     </script>
 
+    <!-- Aplikasi Utama -->
     <script>
         const DB_NAME = 'NSNET_WIFI_SERVER_DB';
         const DB_VERSION = 1;
         const STORE_NAME = 'pelanggan_wifi';
 
-        const DEFAULT_FB_DB_URL = 'https://formulir-pemasangan-wifi-nsnet-default-rtdb.asia-southeast1.firebasedatabase.app';
-        const DEFAULT_FB_NODE_PATH = 'nsnet_pemasangan_wifi';
-
         let dbInstance = null;
-
-        const FB_CONFIG_KEY = 'NSNET_FIREBASE_RTDB_CONFIG_V1';
-        let fbPollTimer = null;
-        let fbConnected = false;
-        let isPullingFirebase = false;
-
-        function getFbConfig() {
-            const urlInput = document.getElementById('fbDbUrl');
-            const pathInput = document.getElementById('fbPath');
-            const authInput = document.getElementById('fbAuthToken');
-            let baseUrl = (urlInput ? urlInput.value : '').trim().replace(/\/+$/, '') || (window.NSNET_FIREBASE_DEFAULT_URL || DEFAULT_FB_DB_URL);
-            let nodePath = (pathInput ? pathInput.value : DEFAULT_FB_NODE_PATH).trim().replace(/^\/+|\/+$/g, '') || DEFAULT_FB_NODE_PATH;
-            let auth = (authInput ? authInput.value : '').trim();
-            return { baseUrl, nodePath, auth };
-        }
-
-        function setFbBadge(text, mode = 'idle') {
-            const badge = document.getElementById('fbStatusBadge');
-            if (!badge) return;
-            badge.textContent = text;
-            if (mode === 'ok') {
-                badge.className = 'text-xs font-extrabold px-2.5 py-0.5 rounded bg-emerald-500/20 text-emerald-300 border border-emerald-500/50';
-            } else if (mode === 'err') {
-                badge.className = 'text-xs font-extrabold px-2.5 py-0.5 rounded bg-rose-500/20 text-rose-300 border border-rose-500/50';
-            } else {
-                badge.className = 'text-xs font-bold px-2.5 py-0.5 rounded bg-slate-800 text-slate-300 border border-slate-600';
-            }
-        }
-
-        function buildFbEndpoint(cfg, id = '') {
-            const cleanId = id ? ('/' + encodeURIComponent(id)) : '';
-            const query = cfg.auth ? ('?auth=' + encodeURIComponent(cfg.auth)) : '';
-            return cfg.baseUrl + '/' + cfg.nodePath + cleanId + '.json' + query;
-        }
-
-        function loadSavedFbConfig() {
-            let baseUrl = window.NSNET_FIREBASE_DEFAULT_URL || DEFAULT_FB_DB_URL;
-            let nodePath = DEFAULT_FB_NODE_PATH;
-            let auth = '';
-
-            try {
-                const raw = localStorage.getItem(FB_CONFIG_KEY);
-                if (raw) {
-                    const saved = JSON.parse(raw);
-                    if (saved.baseUrl) baseUrl = saved.baseUrl;
-                    if (saved.nodePath) nodePath = saved.nodePath;
-                    if (saved.auth) auth = saved.auth;
-                }
-            } catch (_) {}
-
-            document.getElementById('fbDbUrl').value = baseUrl;
-            document.getElementById('fbPath').value = nodePath;
-            document.getElementById('fbAuthToken').value = auth;
-
-            if (baseUrl) {
-                connectFirebaseRealtime(true);
-            }
-        }
-
-        async function connectFirebaseRealtime(silent = false) {
-            const cfg = getFbConfig();
-            if (!cfg.baseUrl || !cfg.baseUrl.startsWith('https://')) {
-                setFbBadge('URL Belum Valid', 'err');
-                if (!silent) showToast('Masukkan Database URL Firebase yang diawali https://', 'error');
-                return;
-            }
-            localStorage.setItem(FB_CONFIG_KEY, JSON.stringify(cfg));
-            if (fbPollTimer) clearInterval(fbPollTimer);
-
-            const ok = await pullFromFirebase(true);
-            if (ok) {
-                fbConnected = true;
-                setFbBadge('Realtime Aktif', 'ok');
-                fbPollTimer = setInterval(() => pullFromFirebase(true), 5000);
-                if (!silent) showToast('Terhubung ke Firebase Realtime Database! Sinkronisasi otomatis aktif.', 'success');
-            } else {
-                fbConnected = false;
-                setFbBadge('Gagal Terhubung', 'err');
-                if (!silent) showToast('Gagal terhubung ke Firebase. Cek URL dan Rules database.', 'error');
-            }
-        }
-
-        async function syncRecordToFirebase(record) {
-            const cfg = getFbConfig();
-            if (!cfg.baseUrl || !record || !record.id) return;
-            try {
-                const res = await fetch(buildFbEndpoint(cfg, record.id), {
-                    method: 'PUT',
-                    headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify(record)
-                });
-                if (res.ok) {
-                    fbConnected = true;
-                    setFbBadge('Realtime Aktif', 'ok');
-                }
-            } catch (err) {
-                console.error('Firebase sync error:', err);
-            }
-        }
-
-        async function deleteRecordFromFirebase(id) {
-            const cfg = getFbConfig();
-            if (!cfg.baseUrl || !id) return;
-            try {
-                await fetch(buildFbEndpoint(cfg, id), { method: 'DELETE' });
-            } catch (err) {
-                console.error('Firebase delete error:', err);
-            }
-        }
-
-        async function clearAllFromFirebase() {
-            const cfg = getFbConfig();
-            if (!cfg.baseUrl) return;
-            try {
-                await fetch(buildFbEndpoint(cfg), { method: 'DELETE' });
-            } catch (err) {
-                console.error('Firebase clear error:', err);
-            }
-        }
-
-        async function pushAllToFirebase() {
-            const cfg = getFbConfig();
-            if (!cfg.baseUrl) {
-                showToast('Isi Database URL Firebase terlebih dahulu.', 'error');
-                return;
-            }
-            localStorage.setItem(FB_CONFIG_KEY, JSON.stringify(cfg));
-            try {
-                const mapObj = {};
-                allRecords.forEach(r => { mapObj[r.id] = r; });
-                const res = await fetch(buildFbEndpoint(cfg), {
-                    method: 'PUT',
-                    headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify(mapObj)
-                });
-                if (!res.ok) throw new Error('HTTP ' + res.status);
-                fbConnected = true;
-                setFbBadge('Realtime Aktif', 'ok');
-                if (typeof window.trackNsnetEvent === 'function') {
-                    window.trackNsnetEvent('firebase_push_all', { total_records: allRecords.length });
-                }
-                showToast('Berhasil upload ' + allRecords.length + ' data ke Firebase!', 'success');
-            } catch (err) {
-                console.error(err);
-                setFbBadge('Gagal Upload', 'err');
-                showToast('Gagal upload ke Firebase. Cek URL & Rules.', 'error');
-            }
-        }
-
-        async function pullFromFirebase(silent = false) {
-            if (isPullingFirebase) return false;
-            const cfg = getFbConfig();
-            if (!cfg.baseUrl) {
-                if (!silent) showToast('Isi Database URL Firebase terlebih dahulu.', 'error');
-                return false;
-            }
-            isPullingFirebase = true;
-            try {
-                const res = await fetch(buildFbEndpoint(cfg));
-                if (!res.ok) throw new Error('HTTP ' + res.status);
-                const data = await res.json();
-                const cloudMap = data && typeof data === 'object' ? data : {};
-                const cloudList = Object.values(cloudMap).filter(item => item && item.id);
-                const activeEditId = document.getElementById('recordId').value;
-
-                let changed = false;
-                for (const item of cloudList) {
-                    if (activeEditId && item.id === activeEditId) continue;
-                    const localItem = allRecords.find(r => r.id === item.id);
-                    const cloudUpdated = item.updatedAt || item.createdAt || 0;
-                    const localUpdated = localItem ? (localItem.updatedAt || localItem.createdAt || 0) : 0;
-                    if (!localItem || cloudUpdated > localUpdated) {
-                        await saveRecordToDB(item);
-                        changed = true;
-                    }
-                }
-
-                if (changed) {
-                    await loadAllRecords();
-                }
-                if (!silent) showToast('Data berhasil ditarik dari Firebase (' + cloudList.length + ' record).', 'success');
-                return true;
-            } catch (err) {
-                console.error(err);
-                if (!silent) showToast('Gagal menarik data dari Firebase.', 'error');
-                return false;
-            } finally {
-                isPullingFirebase = false;
-            }
-        }
-
         let allRecords = [];
         let currentPhotos = { ktp: '', rumah: '', alat: '' };
 
@@ -807,12 +633,30 @@
             try {
                 await initDB();
                 await loadAllRecords();
-                loadSavedFbConfig();
             } catch (err) {
                 console.error('Database error:', err);
                 showToast('Gagal memuat database lokal browser.', 'error');
             }
+
+            if (typeof window.initFirebaseRealtimeSync === 'function') {
+                window.initFirebaseRealtimeSync();
+            }
         });
+
+        window.syncRecordsFromCloud = async function (cloudList) {
+            if (!dbInstance) return;
+            const tx = dbInstance.transaction(STORE_NAME, 'readwrite');
+            const store = tx.objectStore(STORE_NAME);
+            store.clear();
+            for (const item of cloudList) {
+                if (item && item.id) {
+                    store.put(item);
+                }
+            }
+            tx.oncomplete = async () => {
+                await loadAllRecords();
+            };
+        };
 
         function bindStaticEvents() {
             const nikInput = document.getElementById('nik');
@@ -948,10 +792,6 @@
                 imgEl.addEventListener('click', () => zoomSingleImage(imgEl.src, titleMap[type]));
             });
 
-            document.getElementById('btnFbConnect').addEventListener('click', () => connectFirebaseRealtime(false));
-            document.getElementById('btnFbPushAll').addEventListener('click', pushAllToFirebase);
-            document.getElementById('btnFbPullAll').addEventListener('click', () => pullFromFirebase(false));
-
             document.getElementById('btnExportJson').addEventListener('click', exportJSON);
             document.getElementById('importJsonInput').addEventListener('change', importJSON);
             document.getElementById('btnExportCsv').addEventListener('click', exportCSV);
@@ -1021,7 +861,7 @@
             });
         }
 
-        function saveRecordToDB(record) {
+        function saveRecordToLocalDB(record) {
             return new Promise((resolve, reject) => {
                 const tx = dbInstance.transaction(STORE_NAME, 'readwrite');
                 const store = tx.objectStore(STORE_NAME);
@@ -1031,7 +871,14 @@
             });
         }
 
-        function deleteRecordFromDB(id) {
+        async function saveRecordToDB(record) {
+            await saveRecordToLocalDB(record);
+            if (typeof window.fbSaveRecord === 'function') {
+                await window.fbSaveRecord(record);
+            }
+        }
+
+        function deleteRecordFromLocalDB(id) {
             return new Promise((resolve, reject) => {
                 const tx = dbInstance.transaction(STORE_NAME, 'readwrite');
                 const store = tx.objectStore(STORE_NAME);
@@ -1041,7 +888,14 @@
             });
         }
 
-        function clearAllDB() {
+        async function deleteRecordFromDB(id) {
+            await deleteRecordFromLocalDB(id);
+            if (typeof window.fbDeleteRecord === 'function') {
+                await window.fbDeleteRecord(id);
+            }
+        }
+
+        function clearAllLocalDB() {
             return new Promise((resolve, reject) => {
                 const tx = dbInstance.transaction(STORE_NAME, 'readwrite');
                 const store = tx.objectStore(STORE_NAME);
@@ -1049,6 +903,13 @@
                 req.onsuccess = () => resolve();
                 req.onerror = () => reject(req.error);
             });
+        }
+
+        async function clearAllDB() {
+            await clearAllLocalDB();
+            if (typeof window.fbClearAll === 'function') {
+                await window.fbClearAll();
+            }
         }
 
         function compressImage(file, maxWidth = 1000, quality = 0.75) {
@@ -1241,34 +1102,28 @@
 
             try {
                 await saveRecordToDB(record);
-                await syncRecordToFirebase(record);
                 await loadAllRecords();
                 resetForm();
                 if (typeof window.trackNsnetEvent === 'function') {
-                    window.trackNsnetEvent(isEdit ? 'edit_pelanggan_wifi' : 'simpan_pelanggan_wifi');
+                    window.trackNsnetEvent(isEdit ? 'update_pelanggan_wifi' : 'simpan_pelanggan_wifi', {
+                        jenis_kelamin: record.jenisKelamin
+                    });
                 }
                 showToast(
-                    isEdit 
-                        ? 'Perubahan data "' + record.namaLengkap + '" berhasil disimpan!' 
-                        : 'Data pelanggan "' + record.namaLengkap + '" berhasil disimpan ke server!',
+                    isEdit
+                        ? 'Perubahan data "' + record.namaLengkap + '" berhasil disimpan ke Firebase!'
+                        : 'Data pelanggan "' + record.namaLengkap + '" berhasil disimpan ke Firebase!',
                     'success'
                 );
             } catch (err) {
                 console.error(err);
-                showToast('Terjadi kesalahan saat menyimpan data.', 'error');
+                showToast('Tersimpan lokal, namun sinkronisasi ke Firebase gagal/tertunda.', 'info');
+                await loadAllRecords();
             }
         }
 
         function resetForm() {
-            const savedFbUrl = document.getElementById('fbDbUrl').value;
-            const savedFbPath = document.getElementById('fbPath').value;
-            const savedFbAuth = document.getElementById('fbAuthToken').value;
-
             document.getElementById('wifiForm').reset();
-            document.getElementById('fbDbUrl').value = savedFbUrl;
-            document.getElementById('fbPath').value = savedFbPath;
-            document.getElementById('fbAuthToken').value = savedFbAuth;
-
             document.getElementById('recordId').value = '';
             if (typeof window.setDateFieldValue === 'function') window.setDateFieldValue('');
             document.getElementById('nikCounter').textContent = '0/16';
@@ -1584,7 +1439,6 @@
                 'Apakah Anda yakin ingin menghapus data atas nama "' + item.namaLengkap + '" (NIK: ' + item.nik + ')? Data yang dihapus tidak dapat dikembalikan.',
                 async () => {
                     await deleteRecordFromDB(id);
-                    await deleteRecordFromFirebase(id);
                     if (document.getElementById('recordId').value === id) {
                         resetForm();
                     }
@@ -1602,7 +1456,7 @@
 
             showConfirmModal(
                 'Peringatan Hapus Semua Data (1/2)',
-                'Anda akan menghapus SELURUH (' + allRecords.length + ') data pelanggan beserta foto dokumentasi di server lokal & Firebase. Lanjutkan?',
+                'Anda akan menghapus SELURUH (' + allRecords.length + ') data pelanggan beserta semua foto dokumentasi. Lanjutkan?',
                 () => {
                     setTimeout(() => {
                         showConfirmModal(
@@ -1610,10 +1464,9 @@
                             'TINDAKAN INI PERMANEN! Pastikan Anda sudah melakukan EKSPOR JSON terlebih dahulu. Yakin hapus semua ' + allRecords.length + ' data sekarang?',
                             async () => {
                                 await clearAllDB();
-                                await clearAllFromFirebase();
                                 resetForm();
                                 await loadAllRecords();
-                                showToast('Seluruh data di server lokal & Firebase telah dihapus bersih.', 'success');
+                                showToast('Seluruh data telah dihapus bersih.', 'success');
                             }
                         );
                     }, 200);
@@ -1685,7 +1538,6 @@
                                 updatedAt: Date.now()
                             };
                             await saveRecordToDB(cleanRecord);
-                            await syncRecordToFirebase(cleanRecord);
                             importedCount++;
                         }
                     }
@@ -1758,7 +1610,7 @@
             const reader = new FileReader();
             reader.onload = async (e) => {
                 try {
-                    const text = e.target.result.replace(/^\uFEFF/, '');
+                    let text = e.target.result.replace(/^\uFEFF/, '');
                     const lines = text.split(/\r?\n/);
 
                     if (lines.length < 2) {
@@ -1808,7 +1660,6 @@
                                 updatedAt: Date.now()
                             };
                             await saveRecordToDB(record);
-                            await syncRecordToFirebase(record);
                             importedCount++;
                         }
                     }
