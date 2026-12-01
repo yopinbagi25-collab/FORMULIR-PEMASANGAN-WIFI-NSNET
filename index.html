@@ -619,10 +619,14 @@
                 if (saved.baseUrl) document.getElementById('fbDbUrl').value = saved.baseUrl;
                 if (saved.nodePath) document.getElementById('fbPath').value = saved.nodePath;
                 if (saved.auth) document.getElementById('fbAuthToken').value = saved.auth;
-                if (saved.baseUrl) {
-                    connectFirebaseRealtime(true);
-                }
             } catch (_) {}
+            const urlEl = document.getElementById('fbDbUrl');
+            if (urlEl && !urlEl.value.trim()) {
+                urlEl.value = 'https://formulir-pemasangan-wifi-nsnet-default-rtdb.asia-southeast1.firebasedatabase.app';
+            }
+            if (urlEl && urlEl.value.trim()) {
+                connectFirebaseRealtime(true);
+            }
         }
 
         async function connectFirebaseRealtime(silent = false) {
