@@ -53,7 +53,6 @@
         ::-webkit-scrollbar-thumb:hover {
             background: #475569; 
         }
-
     </style>
 </head>
 <body class="min-h-screen bg-[#0f172a] text-slate-100 pb-10 selection:bg-emerald-500 selection:text-white">
@@ -74,7 +73,7 @@
                     <h1 class="text-base sm:text-lg font-extrabold tracking-tight text-white leading-tight">
                         FORMULIR PEMASANGAN WIFI <span class="text-emerald-400">NSNET</span>
                     </h1>
-                    <p class="text-xs font-medium text-slate-400">Pendataan &amp; Dokumentasi Teknisi Lapangan</p>
+                    <p class="text-xs font-medium text-slate-400">Pendataan & Dokumentasi Teknisi Lapangan</p>
                 </div>
             </div>
             <div class="flex items-center gap-2 bg-[#0f172a] px-3 py-1.5 rounded-md border border-[#334155] shrink-0">
@@ -95,7 +94,6 @@
                     </svg>
                     <span id="formSectionTitle">Input Data Pemasangan WiFi</span>
                 </h2>
-
             </div>
 
             <form id="wifiForm" class="p-4 sm:p-5 space-y-4">
@@ -160,11 +158,11 @@
                                 class="flex-1 min-w-0 h-[42px] px-3 py-2 bg-[#0f172a] border border-[#334155] focus:border-emerald-500 rounded-md text-sm font-semibold text-white placeholder-slate-500 focus:outline-none transition">
                             <button type="button" id="btnGps"
                                 class="h-[42px] px-3 bg-cyan-600 hover:bg-cyan-500 active:bg-cyan-700 text-white font-bold rounded-md transition flex items-center justify-center gap-1 text-xs shrink-0">
-                                &#128205; GPS
+                                📍 GPS
                             </button>
                             <button type="button" id="btnInputMap" title="Buka Google Maps"
                                 class="h-[42px] px-3 bg-blue-600 hover:bg-blue-500 active:bg-blue-700 text-white font-bold rounded-md transition flex items-center justify-center gap-1 text-xs shrink-0">
-                                &#128506; Maps
+                                🗺 Maps
                             </button>
                         </div>
                     </div>
@@ -210,7 +208,7 @@
                                 class="flex-1 min-w-0 h-[42px] px-3 py-2 bg-[#0f172a] border border-[#334155] focus:border-emerald-500 rounded-md text-sm font-semibold text-white placeholder-slate-500 focus:outline-none transition">
                             <button type="button" id="btnInputWa" title="Chat WhatsApp"
                                 class="h-[42px] px-3 bg-emerald-600 hover:bg-emerald-500 active:bg-emerald-700 text-white font-bold rounded-md transition flex items-center justify-center gap-1 text-xs shrink-0">
-                                &#128172; WA
+                                💬 WA
                             </button>
                         </div>
                     </div>
@@ -247,7 +245,7 @@
                             </svg>
                             DOKUMENTASI PELANGGAN
                         </h3>
-                        <span class="text-xs text-slate-400 font-medium">Kompresi otomatis (ringan &amp; cepat)</span>
+                        <span class="text-xs text-slate-400 font-medium">Kompresi otomatis (ringan & cepat)</span>
                     </div>
 
                     <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
@@ -342,7 +340,6 @@
                     </div>
                 </div>
 
-
                 <!-- SINKRONISASI CLOUD FIREBASE REALTIME DATABASE -->
                 <div class="border-t border-[#334155] pt-3.5">
                     <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-1.5 mb-2.5">
@@ -359,7 +356,7 @@
                         <div>
                             <label for="fbDbUrl" class="block text-xs font-bold text-slate-300 mb-1">Database URL</label>
                             <input type="text" id="fbDbUrl"
-                                placeholder="https://nama-project-default-rtdb.firebaseio.com"
+                                placeholder="https://formulir-pemasangan-wifi-nsnet-default-rtdb.asia-southeast1.firebasedatabase.app"
                                 class="w-full h-[38px] px-3 py-1.5 bg-[#1e293b] border border-[#334155] focus:border-amber-400 rounded-md text-xs font-semibold text-white placeholder-slate-500 focus:outline-none">
                         </div>
                         <div>
@@ -379,7 +376,7 @@
                     <div class="flex flex-wrap gap-2 mt-2.5">
                         <button type="button" id="btnFbConnect"
                             class="px-3 py-2 bg-amber-500 hover:bg-amber-400 text-slate-950 font-extrabold text-xs rounded-md transition">
-                            Hubungkan &amp; Pantau Realtime
+                            Hubungkan & Pantau Realtime
                         </button>
                         <button type="button" id="btnFbPushAll"
                             class="px-3 py-2 bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-xs rounded-md transition">
@@ -571,23 +568,58 @@
         </div>
     </div>
 
+    <!-- Firebase SDK v13.4.0 Module + Analytics -->
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-app.js";
+        import { getAnalytics, logEvent } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-analytics.js";
+
+        const firebaseConfig = {
+            apiKey: "AIzaSyBKeQam0wfPuR9PKOAjYWRUHx1J67ZDh5c",
+            authDomain: "formulir-pemasangan-wifi-nsnet.firebaseapp.com",
+            databaseURL: "https://formulir-pemasangan-wifi-nsnet-default-rtdb.asia-southeast1.firebasedatabase.app",
+            projectId: "formulir-pemasangan-wifi-nsnet",
+            storageBucket: "formulir-pemasangan-wifi-nsnet.firebasestorage.app",
+            messagingSenderId: "215933466104",
+            appId: "1:215933466104:web:b82a4f13711917e0aed20d",
+            measurementId: "G-1CEEMN41J5"
+        };
+
+        const app = initializeApp(firebaseConfig);
+        let analytics = null;
+        try {
+            analytics = getAnalytics(app);
+        } catch (_) {}
+
+        window.NSNET_FIREBASE_DEFAULT_URL = firebaseConfig.databaseURL;
+        window.trackNsnetEvent = function(eventName, params = {}) {
+            if (!analytics) return;
+            try {
+                logEvent(analytics, eventName, params);
+            } catch (_) {}
+        };
+    </script>
+
     <script>
         const DB_NAME = 'NSNET_WIFI_SERVER_DB';
         const DB_VERSION = 1;
         const STORE_NAME = 'pelanggan_wifi';
+
+        const DEFAULT_FB_DB_URL = 'https://formulir-pemasangan-wifi-nsnet-default-rtdb.asia-southeast1.firebasedatabase.app';
+        const DEFAULT_FB_NODE_PATH = 'nsnet_pemasangan_wifi';
 
         let dbInstance = null;
 
         const FB_CONFIG_KEY = 'NSNET_FIREBASE_RTDB_CONFIG_V1';
         let fbPollTimer = null;
         let fbConnected = false;
+        let isPullingFirebase = false;
 
         function getFbConfig() {
             const urlInput = document.getElementById('fbDbUrl');
             const pathInput = document.getElementById('fbPath');
             const authInput = document.getElementById('fbAuthToken');
-            let baseUrl = (urlInput ? urlInput.value : '').trim().replace(/\/+$/, '');
-            let nodePath = (pathInput ? pathInput.value : 'nsnet_pemasangan_wifi').trim().replace(/^\/+|\/+$/g, '') || 'nsnet_pemasangan_wifi';
+            let baseUrl = (urlInput ? urlInput.value : '').trim().replace(/\/+$/, '') || (window.NSNET_FIREBASE_DEFAULT_URL || DEFAULT_FB_DB_URL);
+            let nodePath = (pathInput ? pathInput.value : DEFAULT_FB_NODE_PATH).trim().replace(/^\/+|\/+$/g, '') || DEFAULT_FB_NODE_PATH;
             let auth = (authInput ? authInput.value : '').trim();
             return { baseUrl, nodePath, auth };
         }
@@ -612,19 +644,25 @@
         }
 
         function loadSavedFbConfig() {
+            let baseUrl = window.NSNET_FIREBASE_DEFAULT_URL || DEFAULT_FB_DB_URL;
+            let nodePath = DEFAULT_FB_NODE_PATH;
+            let auth = '';
+
             try {
                 const raw = localStorage.getItem(FB_CONFIG_KEY);
-                if (!raw) return;
-                const saved = JSON.parse(raw);
-                if (saved.baseUrl) document.getElementById('fbDbUrl').value = saved.baseUrl;
-                if (saved.nodePath) document.getElementById('fbPath').value = saved.nodePath;
-                if (saved.auth) document.getElementById('fbAuthToken').value = saved.auth;
+                if (raw) {
+                    const saved = JSON.parse(raw);
+                    if (saved.baseUrl) baseUrl = saved.baseUrl;
+                    if (saved.nodePath) nodePath = saved.nodePath;
+                    if (saved.auth) auth = saved.auth;
+                }
             } catch (_) {}
-            const urlEl = document.getElementById('fbDbUrl');
-            if (urlEl && !urlEl.value.trim()) {
-                urlEl.value = 'https://formulir-pemasangan-wifi-nsnet-default-rtdb.asia-southeast1.firebasedatabase.app';
-            }
-            if (urlEl && urlEl.value.trim()) {
+
+            document.getElementById('fbDbUrl').value = baseUrl;
+            document.getElementById('fbPath').value = nodePath;
+            document.getElementById('fbAuthToken').value = auth;
+
+            if (baseUrl) {
                 connectFirebaseRealtime(true);
             }
         }
@@ -654,13 +692,17 @@
 
         async function syncRecordToFirebase(record) {
             const cfg = getFbConfig();
-            if (!fbConnected || !cfg.baseUrl || !record || !record.id) return;
+            if (!cfg.baseUrl || !record || !record.id) return;
             try {
-                await fetch(buildFbEndpoint(cfg, record.id), {
+                const res = await fetch(buildFbEndpoint(cfg, record.id), {
                     method: 'PUT',
                     headers: { 'Content-Type': 'application/json' },
                     body: JSON.stringify(record)
                 });
+                if (res.ok) {
+                    fbConnected = true;
+                    setFbBadge('Realtime Aktif', 'ok');
+                }
             } catch (err) {
                 console.error('Firebase sync error:', err);
             }
@@ -668,11 +710,21 @@
 
         async function deleteRecordFromFirebase(id) {
             const cfg = getFbConfig();
-            if (!fbConnected || !cfg.baseUrl || !id) return;
+            if (!cfg.baseUrl || !id) return;
             try {
                 await fetch(buildFbEndpoint(cfg, id), { method: 'DELETE' });
             } catch (err) {
                 console.error('Firebase delete error:', err);
+            }
+        }
+
+        async function clearAllFromFirebase() {
+            const cfg = getFbConfig();
+            if (!cfg.baseUrl) return;
+            try {
+                await fetch(buildFbEndpoint(cfg), { method: 'DELETE' });
+            } catch (err) {
+                console.error('Firebase clear error:', err);
             }
         }
 
@@ -694,40 +746,56 @@
                 if (!res.ok) throw new Error('HTTP ' + res.status);
                 fbConnected = true;
                 setFbBadge('Realtime Aktif', 'ok');
+                if (typeof window.trackNsnetEvent === 'function') {
+                    window.trackNsnetEvent('firebase_push_all', { total_records: allRecords.length });
+                }
                 showToast('Berhasil upload ' + allRecords.length + ' data ke Firebase!', 'success');
             } catch (err) {
                 console.error(err);
+                setFbBadge('Gagal Upload', 'err');
                 showToast('Gagal upload ke Firebase. Cek URL & Rules.', 'error');
             }
         }
 
         async function pullFromFirebase(silent = false) {
+            if (isPullingFirebase) return false;
             const cfg = getFbConfig();
             if (!cfg.baseUrl) {
                 if (!silent) showToast('Isi Database URL Firebase terlebih dahulu.', 'error');
                 return false;
             }
+            isPullingFirebase = true;
             try {
                 const res = await fetch(buildFbEndpoint(cfg));
                 if (!res.ok) throw new Error('HTTP ' + res.status);
                 const data = await res.json();
-                const list = data && typeof data === 'object' ? Object.values(data) : [];
+                const cloudMap = data && typeof data === 'object' ? data : {};
+                const cloudList = Object.values(cloudMap).filter(item => item && item.id);
+                const activeEditId = document.getElementById('recordId').value;
+
                 let changed = false;
-                for (const item of list) {
-                    if (item && item.id) {
+                for (const item of cloudList) {
+                    if (activeEditId && item.id === activeEditId) continue;
+                    const localItem = allRecords.find(r => r.id === item.id);
+                    const cloudUpdated = item.updatedAt || item.createdAt || 0;
+                    const localUpdated = localItem ? (localItem.updatedAt || localItem.createdAt || 0) : 0;
+                    if (!localItem || cloudUpdated > localUpdated) {
                         await saveRecordToDB(item);
                         changed = true;
                     }
                 }
+
                 if (changed) {
                     await loadAllRecords();
                 }
-                if (!silent) showToast('Data berhasil ditarik dari Firebase (' + list.length + ' record).', 'success');
+                if (!silent) showToast('Data berhasil ditarik dari Firebase (' + cloudList.length + ' record).', 'success');
                 return true;
             } catch (err) {
                 console.error(err);
                 if (!silent) showToast('Gagal menarik data dari Firebase.', 'error');
                 return false;
+            } finally {
+                isPullingFirebase = false;
             }
         }
 
@@ -739,6 +807,7 @@
             try {
                 await initDB();
                 await loadAllRecords();
+                loadSavedFbConfig();
             } catch (err) {
                 console.error('Database error:', err);
                 showToast('Gagal memuat database lokal browser.', 'error');
@@ -882,7 +951,6 @@
             document.getElementById('btnFbConnect').addEventListener('click', () => connectFirebaseRealtime(false));
             document.getElementById('btnFbPushAll').addEventListener('click', pushAllToFirebase);
             document.getElementById('btnFbPullAll').addEventListener('click', () => pullFromFirebase(false));
-            loadSavedFbConfig();
 
             document.getElementById('btnExportJson').addEventListener('click', exportJSON);
             document.getElementById('importJsonInput').addEventListener('change', importJSON);
@@ -919,14 +987,6 @@
                 else if (act === 'wa') openWhatsApp(btn.dataset.phone, btn.dataset.name);
                 else if (act === 'map') openGoogleMaps(btn.dataset.coord);
             });
-        }
-
-        function setDefaultDate() {
-            const today = new Date();
-            const yyyy = today.getFullYear();
-            const mm = String(today.getMonth() + 1).padStart(2, '0');
-            const dd = String(today.getDate()).padStart(2, '0');
-            document.getElementById('tanggalPemasangan').value = yyyy + '-' + mm + '-' + dd;
         }
 
         function initDB() {
@@ -1169,7 +1229,7 @@
                 koordinat: document.getElementById('koordinat').value.trim(),
                 titikPenarikan: document.getElementById('titikPenarikan').value.trim(),
                 alamatLengkap: document.getElementById('alamatLengkap').value.trim(),
-                tanggalPemasangan: (typeof window.getDateFieldIsoValue === 'function' ? window.getDateFieldIsoValue() : document.getElementById('tanggalPemasangan').value),
+                tanggalPemasangan: tanggalIso,
                 nomorHp: document.getElementById('nomorHp').value.trim(),
                 keterangan: document.getElementById('keterangan').value.trim(),
                 fotoKtp: currentPhotos.ktp || '',
@@ -1184,6 +1244,9 @@
                 await syncRecordToFirebase(record);
                 await loadAllRecords();
                 resetForm();
+                if (typeof window.trackNsnetEvent === 'function') {
+                    window.trackNsnetEvent(isEdit ? 'edit_pelanggan_wifi' : 'simpan_pelanggan_wifi');
+                }
                 showToast(
                     isEdit 
                         ? 'Perubahan data "' + record.namaLengkap + '" berhasil disimpan!' 
@@ -1197,7 +1260,15 @@
         }
 
         function resetForm() {
+            const savedFbUrl = document.getElementById('fbDbUrl').value;
+            const savedFbPath = document.getElementById('fbPath').value;
+            const savedFbAuth = document.getElementById('fbAuthToken').value;
+
             document.getElementById('wifiForm').reset();
+            document.getElementById('fbDbUrl').value = savedFbUrl;
+            document.getElementById('fbPath').value = savedFbPath;
+            document.getElementById('fbAuthToken').value = savedFbAuth;
+
             document.getElementById('recordId').value = '';
             if (typeof window.setDateFieldValue === 'function') window.setDateFieldValue('');
             document.getElementById('nikCounter').textContent = '0/16';
@@ -1212,17 +1283,6 @@
             document.getElementById('normalActionRow').classList.remove('hidden');
             document.getElementById('editBottomMenu').classList.add('hidden');
             document.getElementById('savedDataSection').classList.remove('hidden');
-        }
-
-        function resetFormConfirm() {
-            showConfirmModal(
-                'Reset Formulir',
-                'Kosongkan semua isian pada formulir saat ini?',
-                () => {
-                    resetForm();
-                    showToast('Formulir telah dikosongkan.', 'info');
-                }
-            );
         }
 
         function editRecord(id) {
@@ -1319,10 +1379,6 @@
                     }
                     return '<div class="w-8 h-8 rounded bg-slate-900 border border-slate-800 flex items-center justify-center text-[10px] font-bold text-slate-600 shrink-0" title="Tidak ada ' + label + '">-</div>';
                 };
-
-                const coordCell = safeCoord
-                    ? '<button type="button" data-action="map" data-coord="' + safeCoord + '" class="font-mono text-xs text-blue-400 hover:underline whitespace-nowrap" title="Buka Google Maps">' + safeCoord + '</button>'
-                    : '<span class="text-slate-500">-</span>';
 
                 const unifiedTdClass = 'py-2.5 px-3 text-[13px] sm:text-[14px] font-bold text-center border-r border-[#334155]/70 whitespace-nowrap';
 
@@ -1444,14 +1500,14 @@
                         '<span class="text-[11px] font-bold text-slate-400 block mb-1">NOMOR HANDPHONE / WHATSAPP</span>' +
                         '<div class="flex items-center justify-between gap-2">' +
                             '<span class="font-bold text-white">' + safeHp + '</span>' +
-                            '<button type="button" data-modal-action="wa" data-phone="' + safeHp + '" data-name="' + safeName + '" class="px-2.5 py-1 bg-emerald-600 hover:bg-emerald-500 text-white font-bold rounded text-xs">&#128172; Chat WA</button>' +
+                            '<button type="button" data-modal-action="wa" data-phone="' + safeHp + '" data-name="' + safeName + '" class="px-2.5 py-1 bg-emerald-600 hover:bg-emerald-500 text-white font-bold rounded text-xs">💬 Chat WA</button>' +
                         '</div>' +
                     '</div>' +
                     '<div class="bg-[#0f172a] p-3 rounded-lg border border-slate-800">' +
                         '<span class="text-[11px] font-bold text-slate-400 block mb-1">TITIK KOORDINAT PEMASANGAN</span>' +
                         '<div class="flex items-center justify-between gap-2">' +
                             '<span class="font-mono font-semibold text-slate-200 text-xs truncate">' + (safeCoord || '-') + '</span>' +
-                            (safeCoord ? '<button type="button" data-modal-action="map" data-coord="' + safeCoord + '" class="px-2.5 py-1 bg-blue-600 hover:bg-blue-500 text-white font-bold rounded text-xs shrink-0">&#128506; Maps</button>' : '') +
+                            (safeCoord ? '<button type="button" data-modal-action="map" data-coord="' + safeCoord + '" class="px-2.5 py-1 bg-blue-600 hover:bg-blue-500 text-white font-bold rounded text-xs shrink-0">🗺 Maps</button>' : '') +
                         '</div>' +
                     '</div>' +
                     '<div class="sm:col-span-2 bg-[#0f172a] p-3 rounded-lg border border-slate-800">' +
@@ -1546,7 +1602,7 @@
 
             showConfirmModal(
                 'Peringatan Hapus Semua Data (1/2)',
-                'Anda akan menghapus SELURUH (' + allRecords.length + ') data pelanggan beserta semua foto dokumentasi di server lokal. Lanjutkan?',
+                'Anda akan menghapus SELURUH (' + allRecords.length + ') data pelanggan beserta foto dokumentasi di server lokal & Firebase. Lanjutkan?',
                 () => {
                     setTimeout(() => {
                         showConfirmModal(
@@ -1554,9 +1610,10 @@
                             'TINDAKAN INI PERMANEN! Pastikan Anda sudah melakukan EKSPOR JSON terlebih dahulu. Yakin hapus semua ' + allRecords.length + ' data sekarang?',
                             async () => {
                                 await clearAllDB();
+                                await clearAllFromFirebase();
                                 resetForm();
                                 await loadAllRecords();
-                                showToast('Seluruh data di server lokal telah dihapus bersih.', 'success');
+                                showToast('Seluruh data di server lokal & Firebase telah dihapus bersih.', 'success');
                             }
                         );
                     }, 200);
@@ -1628,6 +1685,7 @@
                                 updatedAt: Date.now()
                             };
                             await saveRecordToDB(cleanRecord);
+                            await syncRecordToFirebase(cleanRecord);
                             importedCount++;
                         }
                     }
@@ -1700,7 +1758,7 @@
             const reader = new FileReader();
             reader.onload = async (e) => {
                 try {
-                    let text = e.target.result.replace(/^\uFEFF/, '');
+                    const text = e.target.result.replace(/^\uFEFF/, '');
                     const lines = text.split(/\r?\n/);
 
                     if (lines.length < 2) {
@@ -1750,6 +1808,7 @@
                                 updatedAt: Date.now()
                             };
                             await saveRecordToDB(record);
+                            await syncRecordToFirebase(record);
                             importedCount++;
                         }
                     }
@@ -1802,7 +1861,7 @@
 
             toast.className = (colors[type] || colors.info) + ' border-l-4 px-3 py-2.5 rounded-lg shadow-xl font-bold text-xs flex items-center justify-between gap-2 pointer-events-auto transition-all duration-300';
             toast.innerHTML = '<span>' + escapeHtml(message) + '</span>' +
-                '<button type="button" class="text-white/80 hover:text-white font-black text-base leading-none">&times;</button>';
+                '<button type="button" class="text-white/80 hover:text-white font-black text-base leading-none">×</button>';
 
             toast.querySelector('button').addEventListener('click', () => toast.remove());
             container.appendChild(toast);
@@ -1841,11 +1900,11 @@
 
         function escapeHtml(str) {
             return String(str ?? '')
-                .replace(/&/g, '&amp;')
-                .replace(/</g, '&lt;')
-                .replace(/>/g, '&gt;')
-                .replace(/"/g, '&quot;')
-                .replace(/'/g, '&#039;');
+                .replace(/&/g, '&')
+                .replace(/</g, '<')
+                .replace(/>/g, '>')
+                .replace(/"/g, '"')
+                .replace(/'/g, ''');
         }
     </script>
 </body>
