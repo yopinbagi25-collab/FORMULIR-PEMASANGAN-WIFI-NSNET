@@ -175,7 +175,7 @@
                         </label>
                         <input type="text" id="namaLengkap" required
                             placeholder="Nama lengkap sesuai KTP"
-                            class="w-full h-[42px] px-3 py-2 bg-[#0f172a] border border-[#334155] focus:border-emerald-500 rounded-md text-sm font-semibold text-white placeholder-slate-500 focus:outline-none transition uppercase">
+                            class="w-full h-[42px] px-3 py-2 bg-[#0f172a] border border-[#334155] focus:border-emerald-500 rounded-md text-sm font-semibold text-white placeholder-slate-500 focus:outline-none transition">
                     </div>
 
                     <!-- 3. JENIS KELAMIN -->
@@ -227,6 +227,27 @@
                         </label>
                         <input type="text" id="titikPenarikan"
                             placeholder="ODP-04 / Tiang Depan / 150m"
+                            class="w-full h-[42px] px-3 py-2 bg-[#0f172a] border border-[#334155] focus:border-emerald-500 rounded-md text-sm font-semibold text-white placeholder-slate-500 focus:outline-none transition">
+                    </div>
+
+                    <!-- 11. WILAYAH PEMASANGAN -->
+                    <div>
+                        <label for="wilayahPemasangan" class="block text-xs sm:text-[13px] font-bold text-slate-200 mb-1.5">11. WILAYAH PEMASANGAN</label>
+                        <input type="text" id="wilayahPemasangan" placeholder="Contoh: Karya Indah / Taluduyunu"
+                            class="w-full h-[42px] px-3 py-2 bg-[#0f172a] border border-[#334155] focus:border-emerald-500 rounded-md text-sm font-semibold text-white placeholder-slate-500 focus:outline-none transition">
+                    </div>
+
+                    <!-- 12. JENIS / MEREK ONT -->
+                    <div>
+                        <label for="jenisMerekOnt" class="block text-xs sm:text-[13px] font-bold text-slate-200 mb-1.5">12. JENIS / MEREK ONT</label>
+                        <input type="text" id="jenisMerekOnt" placeholder="Contoh: Huawei / ZTE / Fiberhome"
+                            class="w-full h-[42px] px-3 py-2 bg-[#0f172a] border border-[#334155] focus:border-emerald-500 rounded-md text-sm font-semibold text-white placeholder-slate-500 focus:outline-none transition">
+                    </div>
+
+                    <!-- 13. IP MODEM / ONT -->
+                    <div>
+                        <label for="ipModemOnt" class="block text-xs sm:text-[13px] font-bold text-slate-200 mb-1.5">13. IP MODEM / ONT</label>
+                        <input type="text" id="ipModemOnt" placeholder="Contoh: 192.168.1.1"
                             class="w-full h-[42px] px-3 py-2 bg-[#0f172a] border border-[#334155] focus:border-emerald-500 rounded-md text-sm font-semibold text-white placeholder-slate-500 focus:outline-none transition">
                     </div>
 
@@ -1537,11 +1558,14 @@
             const record = {
                 id: isEdit ? existingId : 'NSNET-' + Date.now() + '-' + Math.random().toString(36).substring(2, 6).toUpperCase(),
                 nik: nik,
-                namaLengkap: document.getElementById('namaLengkap').value.trim().toUpperCase(),
+                namaLengkap: document.getElementById('namaLengkap').value.trim(),
                 jenisKelamin: document.getElementById('jenisKelamin').value,
                 pekerjaan: document.getElementById('pekerjaan').value.trim(),
                 koordinat: document.getElementById('koordinat').value.trim(),
                 titikPenarikan: document.getElementById('titikPenarikan').value.trim(),
+                wilayahPemasangan: document.getElementById('wilayahPemasangan').value.trim(),
+                jenisMerekOnt: document.getElementById('jenisMerekOnt').value.trim(),
+                ipModemOnt: document.getElementById('ipModemOnt').value.trim(),
                 alamatLengkap: document.getElementById('alamatLengkap').value.trim(),
                 tanggalPemasangan: (typeof window.getDateFieldIsoValue === 'function' ? window.getDateFieldIsoValue() : document.getElementById('tanggalPemasangan').value),
                 nomorHp: document.getElementById('nomorHp').value.trim(),
@@ -1609,6 +1633,9 @@
             document.getElementById('pekerjaan').value = item.pekerjaan || '';
             document.getElementById('koordinat').value = item.koordinat || '';
             document.getElementById('titikPenarikan').value = item.titikPenarikan || '';
+            document.getElementById('wilayahPemasangan').value = item.wilayahPemasangan || '';
+            document.getElementById('jenisMerekOnt').value = item.jenisMerekOnt || '';
+            document.getElementById('ipModemOnt').value = item.ipModemOnt || '';
             document.getElementById('alamatLengkap').value = item.alamatLengkap || '';
             if (typeof window.setDateFieldValue === 'function') window.setDateFieldValue(item.tanggalPemasangan || '');
             document.getElementById('nomorHp').value = item.nomorHp || '';
@@ -1665,6 +1692,9 @@
                     (r.nomorHp || '').toLowerCase().includes(keyword) ||
                     (r.alamatLengkap || '').toLowerCase().includes(keyword) ||
                     (r.titikPenarikan || '').toLowerCase().includes(keyword) ||
+                    (r.wilayahPemasangan || '').toLowerCase().includes(keyword) ||
+                    (r.jenisMerekOnt || '').toLowerCase().includes(keyword) ||
+                    (r.ipModemOnt || '').toLowerCase().includes(keyword) ||
                     (r.pekerjaan || '').toLowerCase().includes(keyword) ||
                     (r.keterangan || '').toLowerCase().includes(keyword)
                 );
@@ -1706,7 +1736,7 @@
                 const unifiedTdClass = 'py-3 px-3.5 text-sm sm:text-[15px] font-bold text-center border-r border-[#334155]/70 whitespace-nowrap';
 
                 rowsHtml += '<tr class="hover:bg-slate-800/60 transition align-middle">' +
-                    '<td class="' + unifiedTdClass + ' text-slate-200">' + (idx + 1) + '</td>' +
+                    '<td class="py-3 px-2 text-xs sm:text-sm font-semibold text-slate-200 text-center border-r border-[#334155]/70 whitespace-nowrap">' + (idx + 1) + '</td>' +
                     '<td class="' + unifiedTdClass + ' text-cyan-400">' + formatDateIndo(item.tanggalPemasangan) + '</td>' +
                     '<td class="' + unifiedTdClass + ' text-emerald-400">' + safeNik + '</td>' +
                     '<td class="' + unifiedTdClass + ' text-white">' + safeName + '</td>' +
@@ -1717,8 +1747,14 @@
                     '</td>' +
                     '<td class="' + unifiedTdClass + '">' + (safeCoord ? '<button type="button" data-action="map" data-coord="' + safeCoord + '" class="text-sm sm:text-[15px] font-bold text-blue-400 hover:underline whitespace-nowrap" title="Buka Google Maps">' + safeCoord + '</button>' : '<span class="text-slate-400">-</span>') + '</td>' +
                     '<td class="' + unifiedTdClass + ' text-amber-400">' + safePull + '</td>' +
+                    '<td class="' + unifiedTdClass + ' text-violet-300">' + escapeHtml(item.wilayahPemasangan || '-') + '</td>' +
+                    '<td class="' + unifiedTdClass + ' text-cyan-300">' + escapeHtml(item.jenisMerekOnt || '-') + '</td>' +
+                    '<td class="' + unifiedTdClass + ' text-emerald-300 font-mono">' + escapeHtml(item.ipModemOnt || '-') + '</td>' +
                     '<td class="py-3 px-3.5 text-sm sm:text-[15px] font-bold text-slate-100 text-center border-r border-[#334155]/70 min-w-[220px] max-w-[280px]">' +
                         '<div class="line-clamp-2 leading-snug text-center mx-auto" title="' + safeAddr + '">' + safeAddr + '</div>' +
+                    '</td>' +
+                    '<td class="py-3 px-3.5 text-sm sm:text-[15px] font-semibold text-slate-200 text-center border-r border-[#334155]/70 min-w-[180px] max-w-[240px]">' +
+                        '<div class="line-clamp-2 leading-snug text-center mx-auto" title="' + escapeHtml(item.keterangan || '-') + '">' + escapeHtml(item.keterangan || '-') + '</div>' +
                     '</td>' +
                     '<td class="py-2.5 px-3 border-r border-[#334155]/70 whitespace-nowrap">' +
                         '<div class="flex items-center justify-center gap-1.5">' +
@@ -1742,7 +1778,7 @@
                     '<table class="w-full text-left border-collapse">' +
                         '<thead>' +
                             '<tr class="bg-[#0f172a] text-slate-200 text-xs uppercase tracking-wider border-b border-[#334155]">' +
-                                '<th class="py-3 px-3 font-extrabold text-center border-r border-[#334155] whitespace-nowrap">NO</th>' +
+                                '<th class="py-3 px-2 text-[10px] sm:text-xs font-extrabold text-center border-r border-[#334155] whitespace-nowrap">NO</th>' +
                                 '<th class="py-3 px-3 font-extrabold text-center border-r border-[#334155] whitespace-nowrap">TGL PASANG</th>' +
                                 '<th class="py-3 px-3 font-extrabold text-center border-r border-[#334155] whitespace-nowrap">NIK</th>' +
                                 '<th class="py-3 px-3 font-extrabold text-center border-r border-[#334155] whitespace-nowrap">NAMA LENGKAP</th>' +
@@ -1751,7 +1787,11 @@
                                 '<th class="py-3 px-3 font-extrabold text-center border-r border-[#334155] whitespace-nowrap">NO. HP / WA</th>' +
                                 '<th class="py-3 px-3 font-extrabold text-center border-r border-[#334155] whitespace-nowrap">KOORDINAT</th>' +
                                 '<th class="py-3 px-3 font-extrabold text-center border-r border-[#334155] whitespace-nowrap">TITIK PENARIKAN</th>' +
+                                '<th class="py-3 px-3 font-extrabold text-center border-r border-[#334155] whitespace-nowrap">WILAYAH PEMASANGAN</th>' +
+                                '<th class="py-3 px-3 font-extrabold text-center border-r border-[#334155] whitespace-nowrap">JENIS / MEREK ONT</th>' +
+                                '<th class="py-3 px-3 font-extrabold text-center border-r border-[#334155] whitespace-nowrap">IP MODEM / ONT</th>' +
                                 '<th class="py-3 px-3 font-extrabold text-center border-r border-[#334155] whitespace-nowrap">ALAMAT</th>' +
+                                '<th class="py-3 px-3 font-extrabold text-center border-r border-[#334155] whitespace-nowrap">KETERANGAN</th>' +
                                 '<th class="py-3 px-3 font-extrabold text-center border-r border-[#334155] whitespace-nowrap">FOTO</th>' +
                                 '<th class="py-3 px-3 font-extrabold text-center whitespace-nowrap">AKSI</th>' +
                             '</tr>' +
@@ -1831,6 +1871,18 @@
                         '<span class="text-sm font-bold text-amber-400">' + escapeHtml(item.titikPenarikan || '-') + '</span>' +
                     '</div>' +
                     '<div class="bg-[#0f172a] p-3.5 rounded-lg border border-slate-800">' +
+                        '<span class="text-xs font-bold text-slate-400 block mb-1">WILAYAH PEMASANGAN</span>' +
+                        '<span class="text-sm font-bold text-violet-300">' + escapeHtml(item.wilayahPemasangan || '-') + '</span>' +
+                    '</div>' +
+                    '<div class="bg-[#0f172a] p-3.5 rounded-lg border border-slate-800">' +
+                        '<span class="text-xs font-bold text-slate-400 block mb-1">JENIS / MEREK ONT</span>' +
+                        '<span class="text-sm font-bold text-cyan-300">' + escapeHtml(item.jenisMerekOnt || '-') + '</span>' +
+                    '</div>' +
+                    '<div class="bg-[#0f172a] p-3.5 rounded-lg border border-slate-800">' +
+                        '<span class="text-xs font-bold text-slate-400 block mb-1">IP MODEM / ONT</span>' +
+                        '<span class="text-sm font-bold font-mono text-emerald-300">' + escapeHtml(item.ipModemOnt || '-') + '</span>' +
+                    '</div>' +
+                    '<div class="bg-[#0f172a] p-3.5 rounded-lg border border-slate-800">' +
                         '<span class="text-xs font-bold text-slate-400 block mb-1">8. TANGGAL PEMASANGAN WIFI</span>' +
                         '<span class="text-sm font-bold text-cyan-400">' + formatDateIndo(item.tanggalPemasangan) + '</span>' +
                     '</div>' +
@@ -1873,6 +1925,9 @@
                 '• No. HP/WA: ' + item.nomorHp,
                 '• Tgl Pasang: ' + formatDateIndo(item.tanggalPemasangan),
                 '• Titik Penarikan: ' + (item.titikPenarikan || '-'),
+                '• Wilayah Pemasangan: ' + (item.wilayahPemasangan || '-'),
+                '• Jenis / Merek ONT: ' + (item.jenisMerekOnt || '-'),
+                '• IP Modem / ONT: ' + (item.ipModemOnt || '-'),
                 '• Koordinat: ' + (item.koordinat || '-'),
                 '• Alamat: ' + item.alamatLengkap,
                 '• Keterangan: ' + (item.keterangan || '-')
@@ -2044,11 +2099,14 @@
                     const cleanRecord = {
                         id: recId,
                         nik: String(item.nik || '').replace(/[^0-9]/g, '').slice(0, 16),
-                        namaLengkap: String(item.namaLengkap || 'TANPA NAMA').trim().toUpperCase(),
+                        namaLengkap: String(item.namaLengkap || 'TANPA NAMA').trim(),
                         jenisKelamin: String(item.jenisKelamin || 'Laki-laki'),
                         pekerjaan: String(item.pekerjaan || ''),
                         koordinat: String(item.koordinat || ''),
                         titikPenarikan: String(item.titikPenarikan || ''),
+                        wilayahPemasangan: String(item.wilayahPemasangan || ''),
+                        jenisMerekOnt: String(item.jenisMerekOnt || ''),
+                        ipModemOnt: String(item.ipModemOnt || ''),
                         alamatLengkap: String(item.alamatLengkap || ''),
                         tanggalPemasangan: String(item.tanggalPemasangan || new Date().toISOString().slice(0, 10)),
                         nomorHp: String(item.nomorHp || ''),
@@ -2110,7 +2168,7 @@
 
             const headers = [
                 'ID', 'NIK', 'NAMA_LENGKAP', 'JENIS_KELAMIN', 'PEKERJAAN',
-                'TITIK_KOORDINAT', 'TITIK_PENARIKAN', 'ALAMAT_LENGKAP',
+                'TITIK_KOORDINAT', 'TITIK_PENARIKAN', 'WILAYAH_PEMASANGAN', 'JENIS_MEREK_ONT', 'IP_MODEM_ONT', 'ALAMAT_LENGKAP',
                 'TANGGAL_PEMASANGAN', 'NOMOR_HP_WA', 'KETERANGAN'
             ];
 
@@ -2130,6 +2188,9 @@
                 r.pekerjaan,
                 r.koordinat,
                 r.titikPenarikan,
+                r.wilayahPemasangan,
+                r.jenisMerekOnt,
+                r.ipModemOnt,
                 r.alamatLengkap,
                 r.tanggalPemasangan,
                 "'" + r.nomorHp,
@@ -2203,11 +2264,14 @@
                             const record = {
                                 id: recId,
                                 nik: nik,
-                                namaLengkap: (nama || 'TANPA NAMA').toUpperCase(),
+                                namaLengkap: (nama || 'TANPA NAMA'),
                                 jenisKelamin: getCol(['JENIS_KELAMIN', 'JENIS KELAMIN']) || 'Laki-laki',
                                 pekerjaan: getCol(['PEKERJAAN']),
                                 koordinat: getCol(['TITIK_KOORDINAT', 'TITIK KOORDINAT PEMASANGAN WIFI', 'KOORDINAT']),
                                 titikPenarikan: getCol(['TITIK_PENARIKAN', 'TITIK PENARIKAN']),
+                                wilayahPemasangan: getCol(['WILAYAH_PEMASANGAN', 'WILAYAH PEMASANGAN']),
+                                jenisMerekOnt: getCol(['JENIS_MEREK_ONT', 'JENIS / MEREK ONT', 'JENIS MEREK ONT']),
+                                ipModemOnt: getCol(['IP_MODEM_ONT', 'IP MODEM / ONT', 'IP MODEM']),
                                 alamatLengkap: getCol(['ALAMAT_LENGKAP', 'ALAMAT LENGKAP PEMASANGAN WIFI', 'ALAMAT']),
                                 tanggalPemasangan: getCol(['TANGGAL_PEMASANGAN', 'TANGGAL PEMASANGAN WIFI', 'TANGGAL']) || new Date().toISOString().slice(0, 10),
                                 nomorHp: getCol(['NOMOR_HP_WA', 'NOMOR HANDPHONE / WHATSAPP', 'NO HP', 'NOMOR HP']),
