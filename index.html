@@ -710,7 +710,10 @@
         window.unmarkRecordDeletedLocally(record.id);
         window.__lastCloudSig = "";
         try {
-          await set(ref(db, "pelanggan_wifi/" + record.id), record);
+          const changes = {};
+          changes[record.id] = record;
+          changes["_meta/deleted/" + record.id] = null;
+          await update(rtdbRef, changes);
           setCloudStatusUI("connected", "CLOUD SINKRON");
         } catch (err) {
           handleFirebaseWriteError(err);
@@ -735,6 +738,8 @@
         const payloadObj = {};
         list.forEach(r => {
           payloadObj[r.id] = r;
+          // Jika ID dipulihkan/disimpan kembali, hapus penanda penghapusan server.
+          payloadObj["_meta/deleted/" + r.id] = null;
         });
 
         try {
@@ -745,7 +750,10 @@
           let anySuccess = false;
           for (const rec of list) {
             try {
-              await set(ref(db, "pelanggan_wifi/" + rec.id), rec);
+              const oneRecordUpdate = {};
+              oneRecordUpdate[rec.id] = rec;
+              oneRecordUpdate["_meta/deleted/" + rec.id] = null;
+              await update(rtdbRef, oneRecordUpdate);
               anySuccess = true;
             } catch (perErr) {
               handleFirebaseWriteError(perErr);
@@ -764,7 +772,10 @@
         window.markRecordDeletedLocally(id);
         window.__lastCloudSig = "";
         try {
-          await remove(ref(db, "pelanggan_wifi/" + id));
+          const changes = {};
+          changes[id] = null;
+          changes["_meta/deleted/" + id] = Date.now();
+          await update(rtdbRef, changes);
           setCloudStatusUI("connected", "CLOUD SINKRON");
         } catch (err) {
           handleFirebaseWriteError(err);
@@ -798,7 +809,11 @@
         const val = snapshot.val();
         const tombstones = getDeletedTombstones();
         const cloudRecords = [];
-        const cloudClearAt = Number(val && val._meta && val._meta.clearAt) || 0;
+        const cloudMeta = {
+          clearAt: Number(val && val._meta && val._meta.clearAt) || 0,
+          deleted: (val && val._meta && val._meta.deleted && typeof val._meta.deleted === "object")
+            ? val._meta.deleted : {}
+        };
 
         if (val && typeof val === "object") {
           for (const [key, item] of Object.entries(val)) {
@@ -826,7 +841,11 @@
           }
         }
 
-        const nextCloudSig = JSON.stringify(cloudRecords.map(r => [r.id, r.updatedAt || r.createdAt || 0]));
+        const nextCloudSig = JSON.stringify({
+          records: cloudRecords.map(r => [r.id, r.updatedAt || r.createdAt || 0]),
+          clearAt: cloudMeta.clearAt,
+          deleted: cloudMeta.deleted
+        });
         if (nextCloudSig === window.__lastCloudSig) {
           return;
         }
@@ -834,7 +853,7 @@
 
         isApplyingCloudSnapshot = true;
         try {
-          await window.handleFirebaseCloudSnapshot(cloudRecords);
+          await window.handleFirebaseCloudSnapshot(cloudRecords, cloudMeta);
         } finally {
           isApplyingCloudSnapshot = false;
         }
@@ -1203,7 +1222,7 @@
             });
         }
 
-        window.handleFirebaseCloudSnapshot = async function(cloudRecords) {
+        window.handleFirebaseCloudSnapshot = async function(cloudRecords, cloudMeta = {}) {
             if (!dbInstance) return;
             const isDeleted = (id) => typeof window.isRecordDeletedLocally === 'function' && window.isRecordDeletedLocally(id);
             const isRecentDel = (id) => typeof window.isRecentDeleteAction === 'function' && window.isRecentDeleteAction(id);
@@ -1246,11 +1265,14 @@
             for (const [id, localRec] of localMap.entries()) {
                 if (!cloudMap.has(id)) {
                     const localTs = Number(localRec.updatedAt || localRec.createdAt || 0);
-                    const wasClearedOnServer = cloudClearAt > 0 && localTs <= cloudClearAt;
+                    const clearAt = Number(cloudMeta && cloudMeta.clearAt) || 0;
+                    const deletedAt = Number(cloudMeta && cloudMeta.deleted && cloudMeta.deleted[id]) || 0;
+                    const wasDeletedOnServer = (clearAt > 0 && localTs <= clearAt) ||
+                        (deletedAt > 0 && localTs <= deletedAt);
 
-                    // Penanda clearAt berlaku lintas HP/PC: data lama tidak boleh
-                    // menghidupkan kembali data yang sengaja dihapus perangkat lain.
-                    if (!wasClearedOnServer && Date.now() - localTs < 8000) {
+                    // Penanda penghapusan server berlaku lintas HP/PC, termasuk
+                    // data yang baru dibuat lalu segera dihapus dari perangkat lain.
+                    if (!wasDeletedOnServer && Date.now() - localTs < 8000) {
                         mergedMap.set(id, localRec);
                         if (typeof window.syncRecordToFirebaseCloud === 'function') {
                             try { await window.syncRecordToFirebaseCloud(localRec); } catch (_) {}
