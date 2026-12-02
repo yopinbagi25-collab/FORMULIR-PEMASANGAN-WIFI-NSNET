@@ -582,7 +582,7 @@
       // Import the functions you need from the SDKs you need
       import { initializeApp } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-app.js";
       import { getAnalytics } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-analytics.js";
-      import { getDatabase, ref, set, remove, onValue, get } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-database.js";
+      import { getDatabase, ref, set, update, remove, onValue, get } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-database.js";
       // TODO: Add SDKs for Firebase products that you want to use
       // https://firebase.google.com/docs/web/setup#available-libraries
 
@@ -738,7 +738,7 @@
         });
 
         try {
-          await set(rtdbRef, payloadObj);
+          await update(rtdbRef, payloadObj);
           setCloudStatusUI("connected", "CLOUD SINKRON");
         } catch (err) {
           // Fallback per record jika payload batch terlalu besar
@@ -778,7 +778,9 @@
         saveDeletedTombstones(t);
         window.__lastCloudSig = "";
         try {
-          await remove(rtdbRef);
+          // Simpan penanda hapus semua di node yang sama agar seluruh perangkat
+          // dapat membedakan penghapusan permanen dari snapshot cloud yang kosong.
+          await set(rtdbRef, { _meta: { clearAt: Date.now() } });
           setCloudStatusUI("connected", "CLOUD SINKRON");
         } catch (err) {
           handleFirebaseWriteError(err);
@@ -787,14 +789,20 @@
       };
 
       async function processCloudSnapshot(snapshot) {
+        if (window.__NSNET_BULK_IMPORT) {
+          queuedCloudSnapshot = snapshot;
+          return;
+        }
         if (isApplyingCloudSnapshot) return;
         if (typeof window.handleFirebaseCloudSnapshot !== "function") return;
         const val = snapshot.val();
         const tombstones = getDeletedTombstones();
         const cloudRecords = [];
+        const cloudClearAt = Number(val && val._meta && val._meta.clearAt) || 0;
 
         if (val && typeof val === "object") {
           for (const [key, item] of Object.entries(val)) {
+            if (key === "_meta") continue;
             if (!item || typeof item !== "object") continue;
             const recId = item.id || key;
             // Jika record di cloud punya updatedAt yang lebih baru dari penghapusan atau di-restore, hormati data cloud
@@ -1237,8 +1245,12 @@
             // Hapus dari IndexedDB lokal jika record sudah tidak ada di cloud (dihapus dari HP/PC lain)
             for (const [id, localRec] of localMap.entries()) {
                 if (!cloudMap.has(id)) {
-                    const ageMs = Date.now() - (localRec.updatedAt || localRec.createdAt || 0);
-                    if (ageMs < 8000) {
+                    const localTs = Number(localRec.updatedAt || localRec.createdAt || 0);
+                    const wasClearedOnServer = cloudClearAt > 0 && localTs <= cloudClearAt;
+
+                    // Penanda clearAt berlaku lintas HP/PC: data lama tidak boleh
+                    // menghidupkan kembali data yang sengaja dihapus perangkat lain.
+                    if (!wasClearedOnServer && Date.now() - localTs < 8000) {
                         mergedMap.set(id, localRec);
                         if (typeof window.syncRecordToFirebaseCloud === 'function') {
                             try { await window.syncRecordToFirebaseCloud(localRec); } catch (_) {}
@@ -1936,83 +1948,136 @@
             document.body.appendChild(a);
             a.click();
             document.body.removeChild(a);
-            URL.revokeObjectURL(url);
+            setTimeout(() => URL.revokeObjectURL(url), 1500);
 
             showToast('Berhasil mengekspor ' + allRecords.length + ' data lengkap ke JSON!', 'success');
         }
 
-        function importJSON(event) {
-            const file = event.target.files[0];
+        async function importJSON(event) {
+            const file = event.target.files && event.target.files[0];
             if (!file) return;
 
-            const reader = new FileReader();
-            reader.onload = async (e) => {
-                try {
-                    const parsed = JSON.parse(e.target.result);
-                    const recordsToImport = Array.isArray(parsed) ? parsed : (parsed.records || []);
+            try {
+                const rawText = await file.text();
+                const parsed = JSON.parse(rawText);
 
-                    if (!Array.isArray(recordsToImport) || recordsToImport.length === 0) {
-                        showToast('File JSON tidak valid atau tidak berisi data pelanggan.', 'error');
-                        return;
-                    }
+                // Mendukung format backup aplikasi ini, array JSON langsung,
+                // serta beberapa format backup lama yang umum digunakan.
+                let recordsToImport = Array.isArray(parsed) ? parsed :
+                    (Array.isArray(parsed?.records) ? parsed.records :
+                    (Array.isArray(parsed?.data) ? parsed.data :
+                    (Array.isArray(parsed?.pelanggan_wifi) ? parsed.pelanggan_wifi :
+                    (parsed?.pelanggan_wifi && typeof parsed.pelanggan_wifi === 'object'
+                        ? Object.values(parsed.pelanggan_wifi) : []))));
 
-                    lastClearAllTimestamp = 0;
-                    if (typeof window.unmarkAllDeletedLocally === 'function') {
-                        window.unmarkAllDeletedLocally();
-                    }
-
-                    const baseNow = Date.now();
-                    let importedCount = 0;
-                    const preparedRecords = [];
-
-                    for (let idx = 0; idx < recordsToImport.length; idx++) {
-                        const item = recordsToImport[idx];
-                        if (item && (item.namaLengkap || item.nik)) {
-                            const recId = item.id || ('NSNET-' + (baseNow + idx) + '-' + Math.random().toString(36).substring(2, 6).toUpperCase());
-                            recentDeletedAtMap.delete(recId);
-                            const freshTs = baseNow + idx + 1;
-                            const cleanRecord = {
-                                id: recId,
-                                nik: String(item.nik || '').replace(/[^0-9]/g, '').slice(0, 16),
-                                namaLengkap: String(item.namaLengkap || 'TANPA NAMA').toUpperCase(),
-                                jenisKelamin: item.jenisKelamin || 'Laki-laki',
-                                pekerjaan: item.pekerjaan || '',
-                                koordinat: item.koordinat || '',
-                                titikPenarikan: item.titikPenarikan || '',
-                                alamatLengkap: item.alamatLengkap || '',
-                                tanggalPemasangan: item.tanggalPemasangan || new Date().toISOString().slice(0, 10),
-                                nomorHp: String(item.nomorHp || ''),
-                                keterangan: item.keterangan || '',
-                                fotoKtp: item.fotoKtp || '',
-                                fotoRumah: item.fotoRumah || '',
-                                fotoAlat: item.fotoAlat || '',
-                                createdAt: item.createdAt || freshTs,
-                                updatedAt: freshTs
-                            };
-                            await saveRecordToDB(cleanRecord, true);
-                            preparedRecords.push(cleanRecord);
-                            importedCount++;
-                        }
-                    }
-
-                    if (preparedRecords.length > 0 && typeof window.syncBatchToFirebaseCloud === 'function') {
-                        try {
-                            await window.syncBatchToFirebaseCloud(preparedRecords);
-                        } catch (cloudErr) {
-                            console.warn('Sinkronisasi batch JSON ke Firebase tertunda:', cloudErr);
-                        }
-                    }
-
-                    await loadAllRecords();
-                    showToast('Berhasil memulihkan/menggabungkan ' + importedCount + ' data dari file JSON & menyinkronkan ke Cloud!', 'success');
-                } catch (err) {
-                    console.error(err);
-                    showToast('Gagal membaca file JSON. Pastikan format file benar.', 'error');
-                } finally {
-                    event.target.value = '';
+                if (!Array.isArray(recordsToImport) || recordsToImport.length === 0) {
+                    throw new Error('File JSON tidak berisi daftar pelanggan yang valid.');
                 }
-            };
-            reader.readAsText(file);
+
+                if (!dbInstance) throw new Error('Database lokal belum siap. Muat ulang halaman lalu coba lagi.');
+
+                const validRecords = recordsToImport.filter(item =>
+                    item && typeof item === 'object' &&
+                    (item.id || item.namaLengkap || item.nik)
+                );
+
+                if (!validRecords.length) {
+                    throw new Error('Tidak ditemukan data pelanggan yang dapat dipulihkan.');
+                }
+
+                const confirmed = window.confirm(
+                    'Pulihkan ' + validRecords.length + ' data pelanggan dari backup JSON? ' +
+                    'Data yang memiliki ID sama akan diperbarui, sedangkan data lainnya tetap dipertahankan.'
+                );
+                if (!confirmed) return;
+
+                window.__NSNET_BULK_IMPORT = true;
+                queuedCloudSnapshot = null;
+
+                // Hapus penanda penghapusan agar ID dari backup lama tidak dianggap terhapus.
+                lastClearAllTimestamp = 0;
+                recentDeletedAtMap.clear();
+                if (typeof window.unmarkAllDeletedLocally === 'function') {
+                    window.unmarkAllDeletedLocally();
+                }
+
+                const baseNow = Date.now();
+                const preparedRecords = [];
+                const seenIds = new Set();
+
+                for (let idx = 0; idx < validRecords.length; idx++) {
+                    const item = validRecords[idx];
+                    let recId = String(item.id || (
+                        'NSNET-' + (baseNow + idx) + '-' +
+                        Math.random().toString(36).slice(2, 7).toUpperCase()
+                    ));
+
+                    // Hindari duplikasi ID di dalam satu file backup.
+                    if (seenIds.has(recId)) {
+                        recId = recId + '-RESTORE-' + idx;
+                    }
+                    seenIds.add(recId);
+
+                    const freshTs = baseNow + idx + 1;
+                    const cleanRecord = {
+                        id: recId,
+                        nik: String(item.nik || '').replace(/[^0-9]/g, '').slice(0, 16),
+                        namaLengkap: String(item.namaLengkap || 'TANPA NAMA').trim().toUpperCase(),
+                        jenisKelamin: String(item.jenisKelamin || 'Laki-laki'),
+                        pekerjaan: String(item.pekerjaan || ''),
+                        koordinat: String(item.koordinat || ''),
+                        titikPenarikan: String(item.titikPenarikan || ''),
+                        alamatLengkap: String(item.alamatLengkap || ''),
+                        tanggalPemasangan: String(item.tanggalPemasangan || new Date().toISOString().slice(0, 10)),
+                        nomorHp: String(item.nomorHp || ''),
+                        keterangan: String(item.keterangan || ''),
+                        fotoKtp: typeof item.fotoKtp === 'string' ? item.fotoKtp : '',
+                        fotoRumah: typeof item.fotoRumah === 'string' ? item.fotoRumah : '',
+                        fotoAlat: typeof item.fotoAlat === 'string' ? item.fotoAlat : '',
+                        createdAt: Number(item.createdAt) || freshTs,
+                        updatedAt: Math.max(Number(item.updatedAt) || 0, freshTs)
+                    };
+
+                    preparedRecords.push(cleanRecord);
+                }
+
+                // Simpan ke IndexedDB terlebih dahulu, tanpa memicu penulisan cloud satu per satu.
+                for (const record of preparedRecords) {
+                    await saveRecordToDB(record, true);
+                }
+
+                // Kirim ke Firebase sebagai satu operasi update (tidak mengosongkan node lain).
+                if (typeof window.syncBatchToFirebaseCloud === 'function') {
+                    await window.syncBatchToFirebaseCloud(preparedRecords);
+                }
+
+                await loadAllRecords();
+                showToast(
+                    'Berhasil memulihkan ' + preparedRecords.length +
+                    ' data dari backup JSON. Sinkronisasi cloud telah dikirim.',
+                    'success'
+                );
+            } catch (err) {
+                console.error('Pemulihan JSON gagal:', err);
+                showToast('Gagal memulihkan JSON: ' + (err?.message || 'Periksa file backup dan koneksi Firebase.'), 'error');
+            } finally {
+                window.__NSNET_BULK_IMPORT = false;
+                event.target.value = '';
+
+                // Terapkan snapshot terbaru setelah proses restore selesai.
+                const pendingSnapshot = queuedCloudSnapshot;
+                queuedCloudSnapshot = null;
+                if (pendingSnapshot) {
+                    try {
+                        await processCloudSnapshot(pendingSnapshot);
+                    } catch (syncErr) {
+                        console.error('Gagal menerapkan snapshot setelah restore:', syncErr);
+                    }
+                } else if (typeof window.forceSyncFirebaseNow === 'function') {
+                    // Verifikasi ulang isi server setelah penulisan selesai.
+                    window.forceSyncFirebaseNow();
+                }
+            }
         }
 
         function exportCSV() {
