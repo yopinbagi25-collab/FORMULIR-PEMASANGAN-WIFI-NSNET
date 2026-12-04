@@ -85,7 +85,7 @@
 
     <!-- Header Banner -->
     <header class="bg-[#1e293b] border-b border-[#334155] shadow-md sticky top-0 z-30">
-        <div class="max-w-[1140px] mx-auto px-3 sm:px-5 py-3 flex items-center justify-between gap-2">
+        <div class="w-full max-w-[1680px] mx-auto px-3 sm:px-6 lg:px-8 py-3.5 flex items-center justify-between gap-2">
             <div class="flex items-center gap-3">
                 <div class="bg-emerald-500/20 border border-emerald-500/40 p-2 rounded-lg text-emerald-400 shrink-0">
                     <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
@@ -109,7 +109,7 @@
         </div>
     </header>
 
-    <main class="max-w-[1140px] mx-auto px-3 sm:px-5 pt-4 space-y-5">
+    <main class="w-full max-w-[1680px] mx-auto px-3 sm:px-6 lg:px-8 pt-4 space-y-5">
 
         <!-- BANNER PERINGATAN JIKA FIREBASE RULES MASIH TERKUNCI -->
         <div id="firebaseRulesAlert" class="hidden bg-rose-950/90 border border-rose-500/70 rounded-xl p-4 shadow-lg space-y-2.5">
@@ -139,7 +139,7 @@
 
         <!-- CARD FORMULIR UTAMA -->
         <section class="bg-[#1e293b] border border-[#334155] rounded-xl shadow-lg overflow-hidden">
-            <div class="bg-slate-800/80 px-4 py-3 border-b border-[#334155] flex items-center justify-between">
+            <div class="bg-slate-800/80 px-4 sm:px-6 py-3.5 border-b border-[#334155] flex items-center justify-between">
                 <h2 class="text-sm font-extrabold text-white flex items-center gap-2 uppercase tracking-wide">
                     <svg class="w-4 h-4 text-emerald-400" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
@@ -149,11 +149,11 @@
 
             </div>
 
-            <form id="wifiForm" class="p-4 sm:p-5 space-y-4">
+            <form id="wifiForm" class="p-4 sm:p-6 space-y-4">
                 <input type="hidden" id="recordId" value="">
 
                 <!-- Grid Input Utama -->
-                <div class="grid grid-cols-1 md:grid-cols-3 gap-3.5">
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
 
                     <!-- 1. MASUKAN NIK -->
                     <div>
@@ -165,7 +165,7 @@
                         </div>
                         <input type="text" id="nik" inputmode="numeric" maxlength="16" required
                             placeholder="16 digit angka NIK"
-                            class="w-full h-[42px] px-3 py-2 bg-[#0f172a] border border-[#334155] focus:border-emerald-500 rounded-md text-sm font-semibold text-white placeholder-slate-500 focus:outline-none transition">
+                            class="w-full h-[46px] px-3.5 py-2.5 bg-[#0f172a] border border-[#334155] focus:border-emerald-500 rounded-md text-sm sm:text-[15px] font-semibold text-white placeholder-slate-500 focus:outline-none transition">
                     </div>
 
                     <!-- 2. NAMA LENGKAP -->
@@ -175,7 +175,7 @@
                         </label>
                         <input type="text" id="namaLengkap" required
                             placeholder="Nama lengkap sesuai KTP"
-                            class="w-full h-[42px] px-3 py-2 bg-[#0f172a] border border-[#334155] focus:border-emerald-500 rounded-md text-sm font-semibold text-white placeholder-slate-500 focus:outline-none transition">
+                            class="w-full h-[46px] px-3.5 py-2.5 bg-[#0f172a] border border-[#334155] focus:border-emerald-500 rounded-md text-sm sm:text-[15px] font-semibold text-white placeholder-slate-500 focus:outline-none transition">
                     </div>
 
                     <!-- 3. JENIS KELAMIN -->
@@ -184,7 +184,7 @@
                             3. JENIS KELAMIN <span class="text-rose-400">*</span>
                         </label>
                         <select id="jenisKelamin" required
-                            class="w-full h-[42px] px-3 py-2 bg-[#0f172a] border border-[#334155] focus:border-emerald-500 rounded-md text-sm font-semibold text-white focus:outline-none transition">
+                            class="w-full h-[46px] px-3.5 py-2.5 bg-[#0f172a] border border-[#334155] focus:border-emerald-500 rounded-md text-sm sm:text-[15px] font-semibold text-white focus:outline-none transition">
                             <option value="Laki-laki">Laki-laki</option>
                             <option value="Perempuan">Perempuan</option>
                         </select>
@@ -197,7 +197,7 @@
                         </label>
                         <input type="text" id="pekerjaan"
                             placeholder="Contoh: Wiraswasta / IRT / PNS"
-                            class="w-full h-[42px] px-3 py-2 bg-[#0f172a] border border-[#334155] focus:border-emerald-500 rounded-md text-sm font-semibold text-white placeholder-slate-500 focus:outline-none transition">
+                            class="w-full h-[46px] px-3.5 py-2.5 bg-[#0f172a] border border-[#334155] focus:border-emerald-500 rounded-md text-sm sm:text-[15px] font-semibold text-white placeholder-slate-500 focus:outline-none transition">
                     </div>
 
                     <!-- 5. TITIK KOORDINAT PEMASANGAN WIFI -->
@@ -208,13 +208,13 @@
                         <div class="flex gap-2">
                             <input type="text" id="koordinat"
                                 placeholder="-5.147665, 119.432732"
-                                class="flex-1 min-w-0 h-[42px] px-3 py-2 bg-[#0f172a] border border-[#334155] focus:border-emerald-500 rounded-md text-sm font-semibold text-white placeholder-slate-500 focus:outline-none transition">
+                                class="flex-1 min-w-0 h-[46px] px-3.5 py-2.5 bg-[#0f172a] border border-[#334155] focus:border-emerald-500 rounded-md text-sm sm:text-[15px] font-semibold text-white placeholder-slate-500 focus:outline-none transition">
                             <button type="button" id="btnGps"
-                                class="h-[42px] px-3 bg-cyan-600 hover:bg-cyan-500 active:bg-cyan-700 text-white font-bold rounded-md transition flex items-center justify-center gap-1 text-xs shrink-0">
+                                class="h-[46px] px-3.5 bg-cyan-600 hover:bg-cyan-500 active:bg-cyan-700 text-white font-bold rounded-md transition flex items-center justify-center gap-1 text-xs shrink-0">
                                 &#128205; GPS
                             </button>
                             <button type="button" id="btnInputMap" title="Buka Google Maps"
-                                class="h-[42px] px-3 bg-blue-600 hover:bg-blue-500 active:bg-blue-700 text-white font-bold rounded-md transition flex items-center justify-center gap-1 text-xs shrink-0">
+                                class="h-[46px] px-3.5 bg-blue-600 hover:bg-blue-500 active:bg-blue-700 text-white font-bold rounded-md transition flex items-center justify-center gap-1 text-xs shrink-0">
                                 &#128506; Maps
                             </button>
                         </div>
@@ -227,28 +227,28 @@
                         </label>
                         <input type="text" id="titikPenarikan"
                             placeholder="ODP-04 / Tiang Depan / 150m"
-                            class="w-full h-[42px] px-3 py-2 bg-[#0f172a] border border-[#334155] focus:border-emerald-500 rounded-md text-sm font-semibold text-white placeholder-slate-500 focus:outline-none transition">
+                            class="w-full h-[46px] px-3.5 py-2.5 bg-[#0f172a] border border-[#334155] focus:border-emerald-500 rounded-md text-sm sm:text-[15px] font-semibold text-white placeholder-slate-500 focus:outline-none transition">
                     </div>
 
                     <!-- 11. WILAYAH PEMASANGAN -->
                     <div>
                         <label for="wilayahPemasangan" class="block text-xs sm:text-[13px] font-bold text-slate-200 mb-1.5">11. WILAYAH PEMASANGAN</label>
                         <input type="text" id="wilayahPemasangan" placeholder="Contoh: Karya Indah / Taluduyunu"
-                            class="w-full h-[42px] px-3 py-2 bg-[#0f172a] border border-[#334155] focus:border-emerald-500 rounded-md text-sm font-semibold text-white placeholder-slate-500 focus:outline-none transition">
+                            class="w-full h-[46px] px-3.5 py-2.5 bg-[#0f172a] border border-[#334155] focus:border-emerald-500 rounded-md text-sm sm:text-[15px] font-semibold text-white placeholder-slate-500 focus:outline-none transition">
                     </div>
 
                     <!-- 12. JENIS / MEREK ONT -->
                     <div>
                         <label for="jenisMerekOnt" class="block text-xs sm:text-[13px] font-bold text-slate-200 mb-1.5">12. JENIS / MEREK ONT</label>
                         <input type="text" id="jenisMerekOnt" placeholder="Contoh: Huawei / ZTE / Fiberhome"
-                            class="w-full h-[42px] px-3 py-2 bg-[#0f172a] border border-[#334155] focus:border-emerald-500 rounded-md text-sm font-semibold text-white placeholder-slate-500 focus:outline-none transition">
+                            class="w-full h-[46px] px-3.5 py-2.5 bg-[#0f172a] border border-[#334155] focus:border-emerald-500 rounded-md text-sm sm:text-[15px] font-semibold text-white placeholder-slate-500 focus:outline-none transition">
                     </div>
 
                     <!-- 13. IP MODEM / ONT -->
                     <div>
                         <label for="ipModemOnt" class="block text-xs sm:text-[13px] font-bold text-slate-200 mb-1.5">13. IP MODEM / ONT</label>
                         <input type="text" id="ipModemOnt" placeholder="Contoh: 192.168.1.1"
-                            class="w-full h-[42px] px-3 py-2 bg-[#0f172a] border border-[#334155] focus:border-emerald-500 rounded-md text-sm font-semibold text-white placeholder-slate-500 focus:outline-none transition">
+                            class="w-full h-[46px] px-3.5 py-2.5 bg-[#0f172a] border border-[#334155] focus:border-emerald-500 rounded-md text-sm sm:text-[15px] font-semibold text-white placeholder-slate-500 focus:outline-none transition">
                     </div>
 
                     <!-- 8. TANGGAL PEMASANGAN WIFI -->
@@ -259,7 +259,7 @@
                         <div class="relative flex items-center">
                             <input type="text" id="tanggalPemasanganDisplay" inputmode="numeric" maxlength="10" required
                                 placeholder="dd/mm/yyyy (Contoh: 01/12/2026)"
-                                class="w-full h-[42px] pl-3 pr-9 py-2 bg-[#0f172a] border border-[#334155] focus:border-emerald-500 rounded-md text-sm font-semibold text-white placeholder-slate-500 focus:outline-none transition">
+                                class="w-full h-[46px] pl-3.5 pr-10 py-2.5 bg-[#0f172a] border border-[#334155] focus:border-emerald-500 rounded-md text-sm sm:text-[15px] font-semibold text-white placeholder-slate-500 focus:outline-none transition">
                             <input type="date" id="tanggalPemasangan" tabindex="-1" aria-hidden="true"
                                 class="sr-only [color-scheme:dark]">
                             <button type="button" id="btnPickDate" title="Pilih Tanggal dari Kalender"
@@ -279,9 +279,9 @@
                         <div class="flex gap-2">
                             <input type="tel" id="nomorHp" required
                                 placeholder="081234567890"
-                                class="flex-1 min-w-0 h-[42px] px-3 py-2 bg-[#0f172a] border border-[#334155] focus:border-emerald-500 rounded-md text-sm font-semibold text-white placeholder-slate-500 focus:outline-none transition">
+                                class="flex-1 min-w-0 h-[46px] px-3.5 py-2.5 bg-[#0f172a] border border-[#334155] focus:border-emerald-500 rounded-md text-sm sm:text-[15px] font-semibold text-white placeholder-slate-500 focus:outline-none transition">
                             <button type="button" id="btnInputWa" title="Chat WhatsApp"
-                                class="h-[42px] px-3 bg-emerald-600 hover:bg-emerald-500 active:bg-emerald-700 text-white font-bold rounded-md transition flex items-center justify-center gap-1 text-xs shrink-0">
+                                class="h-[46px] px-3.5 bg-emerald-600 hover:bg-emerald-500 active:bg-emerald-700 text-white font-bold rounded-md transition flex items-center justify-center gap-1 text-xs shrink-0">
                                 &#128172; WA
                             </button>
                         </div>
@@ -294,7 +294,7 @@
                         </label>
                         <textarea id="alamatLengkap" rows="2" required
                             placeholder="Jalan, Lorong, RT/RW, Desa/Kelurahan, Kecamatan, Patokan Rumah..."
-                            class="w-full px-3 py-2 bg-[#0f172a] border border-[#334155] focus:border-emerald-500 rounded-md text-sm font-semibold text-white placeholder-slate-500 focus:outline-none transition leading-snug"></textarea>
+                            class="w-full px-3.5 py-2.5 bg-[#0f172a] border border-[#334155] focus:border-emerald-500 rounded-md text-sm sm:text-[15px] font-semibold text-white placeholder-slate-500 focus:outline-none transition leading-snug"></textarea>
                     </div>
 
                     <!-- 10. KETERANGAN -->
@@ -304,7 +304,7 @@
                         </label>
                         <textarea id="keterangan" rows="2"
                             placeholder="Paket WiFi, Redaman (-18 dBm), SN Modem..."
-                            class="w-full px-3 py-2 bg-[#0f172a] border border-[#334155] focus:border-emerald-500 rounded-md text-sm font-semibold text-white placeholder-slate-500 focus:outline-none transition leading-snug"></textarea>
+                            class="w-full px-3.5 py-2.5 bg-[#0f172a] border border-[#334155] focus:border-emerald-500 rounded-md text-sm sm:text-[15px] font-semibold text-white placeholder-slate-500 focus:outline-none transition leading-snug"></textarea>
                     </div>
 
                 </div>
@@ -322,7 +322,7 @@
                         <span class="text-xs text-slate-400 font-medium">Kompresi otomatis (ringan &amp; cepat)</span>
                     </div>
 
-                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-3.5">
 
                         <!-- FOTO 1: FOTO KTP -->
                         <div class="bg-[#0f172a] border border-dashed border-[#334155] hover:border-emerald-500/70 rounded-lg p-3 flex flex-col justify-between transition">
@@ -465,7 +465,7 @@
                 </div>
 
                 <!-- MENU PALING BAWAH KHUSUS EDIT DATA: BATAL EDIT & SIMPAN PERUBAHAN -->
-                <div id="editBottomMenu" class="hidden border-t border-amber-500/40 pt-3.5 bg-amber-500/10 -mx-4 sm:-mx-5 -mb-4 sm:-mb-5 px-4 sm:px-5 pb-4 sm:pb-5">
+                <div id="editBottomMenu" class="hidden border-t border-amber-500/40 pt-3.5 bg-amber-500/10 -mx-4 sm:-mx-6 -mb-4 sm:-mb-6 px-4 sm:px-6 pb-4 sm:pb-6">
                     <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-3">
                         <div class="flex items-center gap-2">
                             <span class="bg-amber-500 text-slate-950 font-extrabold px-2 py-0.5 rounded text-xs">EDIT DATA</span>
@@ -496,7 +496,7 @@
 
         <!-- BAGIAN: DATA TERSIMPAN DISERVER (OTOMATIS SEMBUNYI SAAT EDIT DATA) -->
         <section id="savedDataSection" class="bg-[#1e293b] border border-[#334155] rounded-xl shadow-lg overflow-hidden">
-            <div class="bg-slate-800/80 px-4 py-3 border-b border-[#334155] flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
+            <div class="bg-slate-800/80 px-4 sm:px-6 py-3.5 border-b border-[#334155] flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
                 <div class="flex items-center gap-2 flex-wrap">
                     <h2 class="text-xs sm:text-sm font-extrabold text-white flex items-center gap-1.5 uppercase tracking-wide">
                         <svg class="w-4 h-4 text-emerald-400" fill="none" stroke="currentColor" stroke-width="2.3" viewBox="0 0 24 24">
@@ -519,30 +519,30 @@
             </div>
 
             <!-- Bar Pencarian -->
-            <div class="p-3.5 bg-[#1e293b] border-b border-[#334155]">
+            <div class="p-3.5 sm:px-6 bg-[#1e293b] border-b border-[#334155]">
                 <div class="relative">
-                    <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+                    <div class="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none">
                         <svg class="w-4 h-4 text-slate-400" fill="none" stroke="currentColor" stroke-width="2.3" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-5.197-5.197m0 0A7.5 7.5 0 105.196 5.196a7.5 7.5 0 0010.607 10.607z" />
                         </svg>
                     </div>
                     <input type="text" id="searchInput"
                         placeholder="Cari Nama, NIK, No HP, Alamat, atau Titik Penarikan..."
-                        class="w-full h-[38px] pl-9 pr-3 py-1.5 bg-[#0f172a] border border-[#334155] focus:border-emerald-500 rounded-md text-xs sm:text-sm font-semibold text-white placeholder-slate-500 focus:outline-none transition">
+                        class="w-full h-[42px] pl-10 pr-3.5 py-2 bg-[#0f172a] border border-[#334155] focus:border-emerald-500 rounded-md text-xs sm:text-sm font-semibold text-white placeholder-slate-500 focus:outline-none transition">
                 </div>
             </div>
 
             <!-- Container Daftar Data (12 Kolom Terpisah) -->
-            <div id="dataContainer" class="p-3.5 sm:p-4"></div>
+            <div id="dataContainer" class="p-3.5 sm:p-5"></div>
         </section>
 
     </main>
 
     <!-- PANEL LIHAT DATA LENGKAP (UKURAN BESAR SETARA EDIT DATA) -->
     <div id="viewModal" class="fixed inset-0 z-50 hidden bg-[#0f172a] overflow-y-auto pb-10">
-        <div class="max-w-[1140px] mx-auto px-3 sm:px-5 pt-4">
+        <div class="w-full max-w-[1680px] mx-auto px-3 sm:px-6 lg:px-8 pt-4">
             <div class="bg-[#1e293b] border border-sky-500/40 rounded-xl shadow-2xl overflow-hidden">
-                <div class="bg-slate-800 px-4 sm:px-5 py-3.5 border-b border-[#334155] flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
+                <div class="bg-slate-800 px-4 sm:px-6 py-3.5 border-b border-[#334155] flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
                     <div class="flex items-center gap-2.5 flex-wrap">
                         <span class="bg-blue-600 text-white font-extrabold px-2.5 py-1 rounded text-xs uppercase tracking-wide">LIHAT DATA</span>
                         <h3 class="text-sm sm:text-base font-extrabold text-white uppercase tracking-wide">DETAIL DATA PELANGGAN NSNET</h3>
@@ -759,7 +759,6 @@
         const payloadObj = {};
         list.forEach(r => {
           payloadObj[r.id] = r;
-          // Jika ID dipulihkan/disimpan kembali, hapus penanda penghapusan server.
           payloadObj["_meta/deleted/" + r.id] = null;
         });
 
@@ -767,7 +766,6 @@
           await update(rtdbRef, payloadObj);
           setCloudStatusUI("connected", "CLOUD SINKRON");
         } catch (err) {
-          // Fallback per record jika payload batch terlalu besar
           let anySuccess = false;
           for (const rec of list) {
             try {
@@ -810,8 +808,6 @@
         saveDeletedTombstones(t);
         window.__lastCloudSig = "";
         try {
-          // Simpan penanda hapus semua di node yang sama agar seluruh perangkat
-          // dapat membedakan penghapusan permanen dari snapshot cloud yang kosong.
           await set(rtdbRef, { _meta: { clearAt: Date.now() } });
           setCloudStatusUI("connected", "CLOUD SINKRON");
         } catch (err) {
@@ -819,6 +815,8 @@
           throw err;
         }
       };
+
+      let queuedCloudSnapshot = null;
 
       async function processCloudSnapshot(snapshot) {
         if (window.__NSNET_BULK_IMPORT) {
@@ -841,7 +839,6 @@
             if (key === "_meta") continue;
             if (!item || typeof item !== "object") continue;
             const recId = item.id || key;
-            // Jika record di cloud punya updatedAt yang lebih baru dari penghapusan atau di-restore, hormati data cloud
             if (tombstones.has(recId) || tombstones.has(key)) {
               const cloudTs = item.updatedAt || item.createdAt || 0;
               const localTs = typeof window.getLocalRecordTimestamp === "function" ? window.getLocalRecordTimestamp(recId) : 0;
@@ -1265,8 +1262,6 @@
                     .map(r => [r.id, r])
             );
 
-            // Jadikan Cloud sebagai sumber kebenaran utama (authoritative) saat online
-            // sehingga jika data dihapus di HP, otomatis ikut terhapus di PC & sebaliknya!
             const mergedMap = new Map();
             for (const [id, cloudRec] of cloudMap.entries()) {
                 const localRec = localMap.get(id);
@@ -1282,7 +1277,6 @@
                 }
             }
 
-            // Hapus dari IndexedDB lokal jika record sudah tidak ada di cloud (dihapus dari HP/PC lain)
             for (const [id, localRec] of localMap.entries()) {
                 if (!cloudMap.has(id)) {
                     const localTs = Number(localRec.updatedAt || localRec.createdAt || 0);
@@ -1291,8 +1285,6 @@
                     const wasDeletedOnServer = (clearAt > 0 && localTs <= clearAt) ||
                         (deletedAt > 0 && localTs <= deletedAt);
 
-                    // Penanda penghapusan server berlaku lintas HP/PC, termasuk
-                    // data yang baru dibuat lalu segera dihapus dari perangkat lain.
                     if (!wasDeletedOnServer && Date.now() - localTs < 8000) {
                         mergedMap.set(id, localRec);
                         if (typeof window.syncRecordToFirebaseCloud === 'function') {
@@ -1724,50 +1716,46 @@
 
                 const makeThumb = (src, label) => {
                     if (src) {
-                        return '<img src="' + src + '" alt="' + label + '" title="' + label + '" data-action="zoom" data-src="' + src + '" data-title="' + label + ' - ' + safeName + '" class="w-8 h-8 rounded object-cover border border-slate-600 cursor-pointer hover:scale-110 transition shrink-0">';
+                        return '<img src="' + src + '" alt="' + label + '" title="' + label + '" data-action="zoom" data-src="' + src + '" data-title="' + label + ' - ' + safeName + '" class="w-9 h-9 rounded object-cover border border-slate-600 cursor-pointer hover:scale-110 transition shrink-0">';
                     }
-                    return '<div class="w-8 h-8 rounded bg-slate-900 border border-slate-800 flex items-center justify-center text-[10px] font-bold text-slate-600 shrink-0" title="Tidak ada ' + label + '">-</div>';
+                    return '<div class="w-9 h-9 rounded bg-slate-900 border border-slate-800 flex items-center justify-center text-[10px] font-bold text-slate-600 shrink-0" title="Tidak ada ' + label + '">-</div>';
                 };
 
-                const coordCell = safeCoord
-                    ? '<button type="button" data-action="map" data-coord="' + safeCoord + '" class="font-mono text-xs text-blue-400 hover:underline whitespace-nowrap" title="Buka Google Maps">' + safeCoord + '</button>'
-                    : '<span class="text-slate-500">-</span>';
-
-                const unifiedTdClass = 'py-3 px-3.5 text-sm sm:text-[15px] font-bold text-center border-r border-[#334155]/70 whitespace-nowrap';
+                const unifiedTdClass = 'py-3.5 px-5 text-sm sm:text-[15px] font-bold text-center border-r border-[#334155]/70 whitespace-nowrap w-auto';
 
                 rowsHtml += '<tr class="hover:bg-slate-800/60 transition align-middle">' +
-                    '<td class="py-3 px-2 text-xs sm:text-sm font-semibold text-slate-200 text-center border-r border-[#334155]/70 whitespace-nowrap">' + (idx + 1) + '</td>' +
+                    '<td class="py-3.5 px-4 text-xs sm:text-sm font-semibold text-slate-200 text-center border-r border-[#334155]/70 whitespace-nowrap w-auto">' + (idx + 1) + '</td>' +
                     '<td class="' + unifiedTdClass + ' text-cyan-400">' + formatDateIndo(item.tanggalPemasangan) + '</td>' +
                     '<td class="' + unifiedTdClass + ' text-emerald-400">' + safeNik + '</td>' +
                     '<td class="' + unifiedTdClass + ' text-white">' + safeName + '</td>' +
                     '<td class="' + unifiedTdClass + ' text-slate-100">' + safeJk + '</td>' +
                     '<td class="' + unifiedTdClass + ' text-slate-100">' + safeJob + '</td>' +
                     '<td class="' + unifiedTdClass + '">' +
-                        '<button type="button" data-action="wa" data-phone="' + safeHp + '" data-name="' + safeName + '" class="text-sm sm:text-[15px] font-bold text-emerald-400 hover:underline">' + safeHp + '</button>' +
+                        '<button type="button" data-action="wa" data-phone="' + safeHp + '" data-name="' + safeName + '" class="text-sm sm:text-[15px] font-bold text-emerald-400 hover:underline whitespace-nowrap">' + safeHp + '</button>' +
                     '</td>' +
                     '<td class="' + unifiedTdClass + '">' + (safeCoord ? '<button type="button" data-action="map" data-coord="' + safeCoord + '" class="text-sm sm:text-[15px] font-bold text-blue-400 hover:underline whitespace-nowrap" title="Buka Google Maps">' + safeCoord + '</button>' : '<span class="text-slate-400">-</span>') + '</td>' +
                     '<td class="' + unifiedTdClass + ' text-amber-400">' + safePull + '</td>' +
                     '<td class="' + unifiedTdClass + ' text-violet-300">' + escapeHtml(item.wilayahPemasangan || '-') + '</td>' +
                     '<td class="' + unifiedTdClass + ' text-cyan-300">' + escapeHtml(item.jenisMerekOnt || '-') + '</td>' +
                     '<td class="' + unifiedTdClass + ' text-emerald-300 font-mono">' + escapeHtml(item.ipModemOnt || '-') + '</td>' +
-                    '<td class="py-3 px-3.5 text-sm sm:text-[15px] font-bold text-slate-100 text-center border-r border-[#334155]/70 min-w-[220px] max-w-[280px]">' +
-                        '<div class="line-clamp-2 leading-snug text-center mx-auto" title="' + safeAddr + '">' + safeAddr + '</div>' +
+                    '<td class="py-3.5 px-5 text-sm sm:text-[15px] font-bold text-slate-100 text-center border-r border-[#334155]/70 whitespace-nowrap w-auto">' +
+                        '<div class="leading-relaxed text-center mx-auto whitespace-nowrap" title="' + safeAddr + '">' + formatAlamatDuaBaris(item.alamatLengkap) + '</div>' +
                     '</td>' +
-                    '<td class="py-3 px-3.5 text-sm sm:text-[15px] font-semibold text-slate-200 text-center border-r border-[#334155]/70 min-w-[180px] max-w-[240px]">' +
-                        '<div class="line-clamp-2 leading-snug text-center mx-auto" title="' + escapeHtml(item.keterangan || '-') + '">' + escapeHtml(item.keterangan || '-') + '</div>' +
+                    '<td class="py-3.5 px-5 text-sm sm:text-[15px] font-semibold text-slate-200 text-center border-r border-[#334155]/70 whitespace-nowrap w-auto">' +
+                        '<div class="leading-snug text-center mx-auto whitespace-nowrap" title="' + escapeHtml(item.keterangan || '-') + '">' + escapeHtml(item.keterangan || '-') + '</div>' +
                     '</td>' +
-                    '<td class="py-2.5 px-3 border-r border-[#334155]/70 whitespace-nowrap">' +
-                        '<div class="flex items-center justify-center gap-1.5">' +
+                    '<td class="py-3 px-4 border-r border-[#334155]/70 whitespace-nowrap w-auto">' +
+                        '<div class="flex items-center justify-center gap-2">' +
                             makeThumb(item.fotoKtp, 'KTP') +
                             makeThumb(item.fotoRumah, 'Rumah') +
                             makeThumb(item.fotoAlat, 'Alat') +
                         '</div>' +
                     '</td>' +
-                    '<td class="py-2.5 px-3 whitespace-nowrap">' +
-                        '<div class="flex items-center justify-center gap-1.5">' +
-                            '<button type="button" data-action="view" data-id="' + item.id + '" class="px-2.5 py-1.5 bg-blue-600 hover:bg-blue-500 text-white font-bold rounded text-xs transition">Lihat Data</button>' +
-                            '<button type="button" data-action="edit" data-id="' + item.id + '" class="px-2.5 py-1.5 bg-amber-500 hover:bg-amber-400 text-slate-950 font-extrabold rounded text-xs transition">Edit Data</button>' +
-                            '<button type="button" data-action="delete" data-id="' + item.id + '" class="px-2.5 py-1.5 bg-rose-600 hover:bg-rose-500 text-white font-bold rounded text-xs transition">Hapus Data</button>' +
+                    '<td class="py-3 px-5 whitespace-nowrap w-auto">' +
+                        '<div class="flex items-center justify-center gap-2.5">' +
+                            '<button type="button" data-action="view" data-id="' + item.id + '" class="px-4 py-2.5 bg-blue-600 hover:bg-blue-500 active:bg-blue-700 text-white font-extrabold rounded-md text-[13px] leading-tight shadow-sm transition">Lihat Data</button>' +
+                            '<button type="button" data-action="edit" data-id="' + item.id + '" class="px-4 py-2.5 bg-amber-500 hover:bg-amber-400 active:bg-amber-600 text-slate-950 font-extrabold rounded-md text-[13px] leading-tight shadow-sm transition">Edit Data</button>' +
+                            '<button type="button" data-action="delete" data-id="' + item.id + '" class="px-4 py-2.5 bg-rose-600 hover:bg-rose-500 active:bg-rose-700 text-white font-extrabold rounded-md text-[13px] leading-tight shadow-sm transition">Hapus Data</button>' +
                         '</div>' +
                     '</td>' +
                 '</tr>';
@@ -1775,25 +1763,25 @@
 
             container.innerHTML =
                 '<div id="tableScrollWrapper" class="table-scroll-wrapper rounded-lg border border-[#334155]">' +
-                    '<table class="w-full text-left border-collapse">' +
+                    '<table class="w-auto min-w-full table-auto text-left border-collapse">' +
                         '<thead>' +
                             '<tr class="bg-[#0f172a] text-slate-200 text-xs uppercase tracking-wider border-b border-[#334155]">' +
-                                '<th class="py-3 px-2 text-[10px] sm:text-xs font-extrabold text-center border-r border-[#334155] whitespace-nowrap">NO</th>' +
-                                '<th class="py-3 px-3 font-extrabold text-center border-r border-[#334155] whitespace-nowrap">TGL PASANG</th>' +
-                                '<th class="py-3 px-3 font-extrabold text-center border-r border-[#334155] whitespace-nowrap">NIK</th>' +
-                                '<th class="py-3 px-3 font-extrabold text-center border-r border-[#334155] whitespace-nowrap">NAMA LENGKAP</th>' +
-                                '<th class="py-3 px-3 font-extrabold text-center border-r border-[#334155] whitespace-nowrap">JENIS KELAMIN</th>' +
-                                '<th class="py-3 px-3 font-extrabold text-center border-r border-[#334155] whitespace-nowrap">PEKERJAAN</th>' +
-                                '<th class="py-3 px-3 font-extrabold text-center border-r border-[#334155] whitespace-nowrap">NO. HP / WA</th>' +
-                                '<th class="py-3 px-3 font-extrabold text-center border-r border-[#334155] whitespace-nowrap">KOORDINAT</th>' +
-                                '<th class="py-3 px-3 font-extrabold text-center border-r border-[#334155] whitespace-nowrap">TITIK PENARIKAN</th>' +
-                                '<th class="py-3 px-3 font-extrabold text-center border-r border-[#334155] whitespace-nowrap">WILAYAH PEMASANGAN</th>' +
-                                '<th class="py-3 px-3 font-extrabold text-center border-r border-[#334155] whitespace-nowrap">JENIS / MEREK ONT</th>' +
-                                '<th class="py-3 px-3 font-extrabold text-center border-r border-[#334155] whitespace-nowrap">IP MODEM / ONT</th>' +
-                                '<th class="py-3 px-3 font-extrabold text-center border-r border-[#334155] whitespace-nowrap">ALAMAT</th>' +
-                                '<th class="py-3 px-3 font-extrabold text-center border-r border-[#334155] whitespace-nowrap">KETERANGAN</th>' +
-                                '<th class="py-3 px-3 font-extrabold text-center border-r border-[#334155] whitespace-nowrap">FOTO</th>' +
-                                '<th class="py-3 px-3 font-extrabold text-center whitespace-nowrap">AKSI</th>' +
+                                '<th class="py-3.5 px-4 text-[11px] sm:text-xs font-extrabold text-center border-r border-[#334155] whitespace-nowrap w-auto">NO</th>' +
+                                '<th class="py-3.5 px-5 font-extrabold text-center border-r border-[#334155] whitespace-nowrap w-auto">TGL PASANG</th>' +
+                                '<th class="py-3.5 px-5 font-extrabold text-center border-r border-[#334155] whitespace-nowrap w-auto">NIK</th>' +
+                                '<th class="py-3.5 px-5 font-extrabold text-center border-r border-[#334155] whitespace-nowrap w-auto">NAMA LENGKAP</th>' +
+                                '<th class="py-3.5 px-5 font-extrabold text-center border-r border-[#334155] whitespace-nowrap w-auto">JENIS KELAMIN</th>' +
+                                '<th class="py-3.5 px-5 font-extrabold text-center border-r border-[#334155] whitespace-nowrap w-auto">PEKERJAAN</th>' +
+                                '<th class="py-3.5 px-5 font-extrabold text-center border-r border-[#334155] whitespace-nowrap w-auto">NO. HP / WA</th>' +
+                                '<th class="py-3.5 px-5 font-extrabold text-center border-r border-[#334155] whitespace-nowrap w-auto">KOORDINAT</th>' +
+                                '<th class="py-3.5 px-5 font-extrabold text-center border-r border-[#334155] whitespace-nowrap w-auto">TITIK PENARIKAN</th>' +
+                                '<th class="py-3.5 px-5 font-extrabold text-center border-r border-[#334155] whitespace-nowrap w-auto">WILAYAH PEMASANGAN</th>' +
+                                '<th class="py-3.5 px-5 font-extrabold text-center border-r border-[#334155] whitespace-nowrap w-auto">JENIS / MEREK ONT</th>' +
+                                '<th class="py-3.5 px-5 font-extrabold text-center border-r border-[#334155] whitespace-nowrap w-auto">IP MODEM / ONT</th>' +
+                                '<th class="py-3.5 px-5 font-extrabold text-center border-r border-[#334155] whitespace-nowrap w-auto">ALAMAT</th>' +
+                                '<th class="py-3.5 px-5 font-extrabold text-center border-r border-[#334155] whitespace-nowrap w-auto">KETERANGAN</th>' +
+                                '<th class="py-3.5 px-4 font-extrabold text-center border-r border-[#334155] whitespace-nowrap w-auto">FOTO</th>' +
+                                '<th class="py-3.5 px-5 font-extrabold text-center whitespace-nowrap w-auto">AKSI</th>' +
                             '</tr>' +
                         '</thead>' +
                         '<tbody class="divide-y divide-[#334155] bg-[#0f172a]/50 text-sm sm:text-[15px] font-bold">' +
@@ -1862,7 +1850,7 @@
                     '<div class="md:col-span-2 bg-[#0f172a] p-3.5 rounded-lg border border-slate-800">' +
                         '<span class="text-xs font-bold text-slate-400 block mb-1">5. TITIK KOORDINAT PEMASANGAN WIFI</span>' +
                         '<div class="flex items-center justify-between gap-2">' +
-                            '<span class="font-mono font-bold text-slate-200 text-sm truncate">' + (safeCoord || '-') + '</span>' +
+                            '<span class="font-mono font-bold text-slate-200 text-sm break-all">' + (safeCoord || '-') + '</span>' +
                             (safeCoord ? '<button type="button" data-modal-action="map" data-coord="' + safeCoord + '" class="px-3 py-1.5 bg-blue-600 hover:bg-blue-500 text-white font-bold rounded-md text-xs shrink-0">&#128506; Maps</button>' : '') +
                         '</div>' +
                     '</div>' +
@@ -2038,8 +2026,6 @@
                 const rawText = await file.text();
                 const parsed = JSON.parse(rawText);
 
-                // Mendukung format backup aplikasi ini, array JSON langsung,
-                // serta beberapa format backup lama yang umum digunakan.
                 let recordsToImport = Array.isArray(parsed) ? parsed :
                     (Array.isArray(parsed?.records) ? parsed.records :
                     (Array.isArray(parsed?.data) ? parsed.data :
@@ -2071,7 +2057,6 @@
                 window.__NSNET_BULK_IMPORT = true;
                 queuedCloudSnapshot = null;
 
-                // Hapus penanda penghapusan agar ID dari backup lama tidak dianggap terhapus.
                 lastClearAllTimestamp = 0;
                 recentDeletedAtMap.clear();
                 if (typeof window.unmarkAllDeletedLocally === 'function') {
@@ -2089,7 +2074,6 @@
                         Math.random().toString(36).slice(2, 7).toUpperCase()
                     ));
 
-                    // Hindari duplikasi ID di dalam satu file backup.
                     if (seenIds.has(recId)) {
                         recId = recId + '-RESTORE-' + idx;
                     }
@@ -2121,12 +2105,10 @@
                     preparedRecords.push(cleanRecord);
                 }
 
-                // Simpan ke IndexedDB terlebih dahulu, tanpa memicu penulisan cloud satu per satu.
                 for (const record of preparedRecords) {
                     await saveRecordToDB(record, true);
                 }
 
-                // Kirim ke Firebase sebagai satu operasi update (tidak mengosongkan node lain).
                 if (typeof window.syncBatchToFirebaseCloud === 'function') {
                     await window.syncBatchToFirebaseCloud(preparedRecords);
                 }
@@ -2144,7 +2126,6 @@
                 window.__NSNET_BULK_IMPORT = false;
                 event.target.value = '';
 
-                // Terapkan snapshot terbaru setelah proses restore selesai.
                 const pendingSnapshot = queuedCloudSnapshot;
                 queuedCloudSnapshot = null;
                 if (pendingSnapshot) {
@@ -2154,7 +2135,6 @@
                         console.error('Gagal menerapkan snapshot setelah restore:', syncErr);
                     }
                 } else if (typeof window.forceSyncFirebaseNow === 'function') {
-                    // Verifikasi ulang isi server setelah penulisan selesai.
                     window.forceSyncFirebaseNow();
                 }
             }
@@ -2379,6 +2359,34 @@
             const months = ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des'];
             const mIdx = parseInt(parts[1], 10) - 1;
             return parts[2] + ' ' + (months[mIdx] || parts[1]) + ' ' + parts[0];
+        }
+
+        function formatAlamatDuaBaris(addr) {
+            const raw = String(addr ?? '').trim();
+            if (!raw || raw === '-') return '-';
+            // Jika user sudah menggunakan enter/newline, pertahankan maksimal 2 baris yang rapi
+            if (/\r?\n/.test(raw)) {
+                const lines = raw.split(/\r?\n/).map(s => s.trim()).filter(Boolean);
+                if (lines.length >= 2) {
+                    return escapeHtml(lines[0]) + '<br>' + escapeHtml(lines.slice(1).join(' '));
+                }
+                return escapeHtml(lines[0] || '-');
+            }
+            // Pisahkan otomatis sebelum kata kunci Kecamatan / Kec / Kab / Kabupaten jika dalam 1 baris
+            const kecMatch = raw.match(/^(.*?)\s+((?:Kec\.?|Kecamatan)\b.*)$/i);
+            if (kecMatch && kecMatch[1].trim() && kecMatch[2].trim()) {
+                return escapeHtml(kecMatch[1].trim().replace(/,+$/, '')) + '<br>' + escapeHtml(kecMatch[2].trim());
+            }
+            // Jika panjang > 34 karakter dan tidak ada kata kunci Kec, bagi 2 baris di spasi terdekat tengah
+            if (raw.length > 34) {
+                const mid = Math.floor(raw.length / 2);
+                let splitIdx = raw.lastIndexOf(' ', mid);
+                if (splitIdx < 12) splitIdx = raw.indexOf(' ', mid);
+                if (splitIdx > 0) {
+                    return escapeHtml(raw.slice(0, splitIdx).trim()) + '<br>' + escapeHtml(raw.slice(splitIdx + 1).trim());
+                }
+            }
+            return escapeHtml(raw);
         }
 
         function escapeHtml(str) {
