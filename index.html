@@ -3412,6 +3412,8 @@
         server: rec.wilayahPemasangan || 'NSNET',
         owner: rec.nomorHp || 'Admin NSNET',
         ipOnt: cleanIp || (existingIdx !== -1 ? (nodes[existingIdx].ipOnt || '') : ''),
+        lastIpCheck: existingIdx !== -1 ? (nodes[existingIdx].lastIpCheck || '') : '',
+        lastIpLatency: existingIdx !== -1 ? (nodes[existingIdx].lastIpLatency || '') : '',
         parent: existingIdx !== -1 ? (nodes[existingIdx].parent || 'SRV-1') : (rec.titikPenarikan && nodes.some(x => x.id.toUpperCase() === rec.titikPenarikan.trim().toUpperCase()) ? rec.titikPenarikan.trim().toUpperCase() : 'SRV-1'),
         info: infoText,
         photo: rec.fotoRumah || rec.fotoAlat || rec.fotoKtp || (existingIdx !== -1 ? nodes[existingIdx].photo : '') || '',
@@ -3693,7 +3695,17 @@
         await loadAllRecords();
       }
 
+      const finalLatencyText = nodes[idx].lastIpLatency
+        ? `${nodes[idx].lastIpLatency}${nodes[idx].lastIpCheck ? ' (' + nodes[idx].lastIpCheck + ')' : ''}`
+        : (reachable ? ('Terjangkau / ONLINE (' + elapsedMs + ' ms)') : 'Tidak terjangkau / OFFLINE');
+
       await persist();
+
+      const freshPingEl = document.getElementById('dPingStatus');
+      if (freshPingEl) {
+        freshPingEl.textContent = finalLatencyText;
+        freshPingEl.style.color = reachable ? '#4ade80' : '#f87171';
+      }
       if (selectedNodeId === nodes[idx].id) {
         showDetailCard(nodes[idx].id);
       }
