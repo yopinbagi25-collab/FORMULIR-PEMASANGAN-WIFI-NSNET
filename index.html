@@ -3603,8 +3603,12 @@
         iconSym = '📦';
       }
 
+      const isOffPin = visState === 'offline';
+      const ipTagBg = isOffPin ? '#7f1d1d' : '#0f172a';
+      const ipTagColor = isOffPin ? '#fecaca' : '#6ee7b7';
+      const ipTagBorder = isOffPin ? 'rgba(248,113,113,0.85)' : 'rgba(110,231,183,0.45)';
       const ipTagHtml = ipStr
-        ? `<div style="margin-top:2px;background:#0f172a;color:#6ee7b7;border:1px solid rgba(110,231,183,0.45);padding:1px 7px;border-radius:999px;font-size:10px;font-weight:900;font-family:monospace;white-space:nowrap;box-shadow:0 2px 5px rgba(0,0,0,0.55);">${escapeHtml(ipStr)}</div>`
+        ? `<div style="margin-top:2px;background:${ipTagBg};color:${ipTagColor};border:1px solid ${ipTagBorder};padding:1px 7px;border-radius:999px;font-size:10px;font-weight:900;font-family:monospace;white-space:nowrap;box-shadow:0 2px 5px rgba(0,0,0,0.55);">${escapeHtml(ipStr)}</div>`
         : '';
 
       return L.divIcon({
@@ -3664,23 +3668,38 @@
         if (timer) clearTimeout(timer);
       }
 
+      const nextSt = reachable ? 'online' : 'offline';
+      nodes[idx].status = nextSt;
       nodes[idx].lastIpCheck = new Date().toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
-      nodes[idx].lastIpLatency = reachable ? ('Terjangkau (' + elapsedMs + ' ms)') : 'Tidak terjangkau dari browser (pakai Ganti Status / router)';
+      nodes[idx].lastIpLatency = reachable
+        ? ('Terjangkau / ONLINE (' + elapsedMs + ' ms)')
+        : 'Tidak terjangkau / OFFLINE';
 
       if (pingStatusEl) {
         pingStatusEl.textContent = reachable
-          ? ('Terjangkau (' + elapsedMs + ' ms)')
-          : 'Tidak terjangkau dari browser';
-        pingStatusEl.style.color = reachable ? '#4ade80' : '#fbbf24';
+          ? ('Terjangkau / ONLINE (' + elapsedMs + ' ms)')
+          : 'Tidak terjangkau / OFFLINE';
+        pingStatusEl.style.color = reachable ? '#4ade80' : '#f87171';
       }
 
-      persist();
+      const matchedRec = allRecords.find(r => {
+        const expectedId = 'MAP-' + String(r.id || r.nik || '').replace(/[^A-Z0-9_-]/gi, '').slice(-16).toUpperCase();
+        return expectedId === nodes[idx].id || (r.namaLengkap && r.namaLengkap.toLowerCase() === String(nodes[idx].nama || '').toLowerCase());
+      });
+      if (matchedRec) {
+        matchedRec.ontStatus = nextSt;
+        matchedRec.updatedAt = Date.now();
+        await saveRecordToDB(matchedRec);
+        await loadAllRecords();
+      }
+
+      await persist();
       if (notify) {
         showToast(
           reachable
-            ? ('IP ' + ipStr + ' (' + n.nama + ') merespons (' + elapsedMs + ' ms)')
-            : ('IP ' + ipStr + ' (' + n.nama + ') tidak merespons dari browser — status ONT tidak diubah otomatis, gunakan Ganti Status bila perlu'),
-          reachable ? 'success' : 'info'
+            ? ('IP ' + ipStr + ' (' + n.nama + ') merespons (' + elapsedMs + ' ms) — ONT ONLINE')
+            : ('IP ' + ipStr + ' (' + n.nama + ') tidak terjangkau — ONT ditandai MERAH (OFFLINE)'),
+          reachable ? 'success' : 'error'
         );
       }
     }
@@ -3850,7 +3869,7 @@
         ? `${n.lastIpLatency}${n.lastIpCheck ? ' (' + n.lastIpCheck + ')' : ''}`
         : (ipVal ? 'Belum dicek' : 'Tidak ada IP');
       document.getElementById('dPingStatus').style.color = n.lastIpLatency
-        ? (n.lastIpLatency.startsWith('Terjangkau') ? '#4ade80' : '#fbbf24')
+        ? (n.lastIpLatency.startsWith('Terjangkau') ? '#4ade80' : '#f87171')
         : '#94a3b8';
       document.getElementById('dServer').textContent = n.server || '-';
       document.getElementById('dOwner').textContent = n.owner || '-';
