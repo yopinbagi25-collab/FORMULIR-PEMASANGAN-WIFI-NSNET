@@ -1111,7 +1111,7 @@
 
           <div class="map-top-actions">
             <button type="button" class="m-btn m-btn-emerald" onclick="syncFromPelangganList()" title="Ambil koordinat pelanggan yang belum ada di peta">↻ Tarik Pelanggan</button>
-            <button type="button" id="btnAutoMonitorIp" class="m-btn m-btn-emerald" onclick="toggleAutoIpMonitor()" title="Pemantauan otomatis IP ONT pelanggan tanpa klik satu per satu">🔄 Auto Cek IP: AKTIF</button>
+            <button type="button" id="btnAutoMonitorIp" class="m-btn" onclick="toggleAutoIpMonitor()" title="Pemantauan otomatis IP ONT pelanggan tanpa klik satu per satu">⏸ Auto Cek IP: MATI</button>
             <button type="button" class="m-btn m-btn-blue" onclick="checkAllIpsOnMap()" title="Cek keterjangkauan semua IP ONT di peta sekarang">⚡ Cek Semua IP</button>
             <button type="button" class="m-btn m-btn-green" onclick="openAddModal()">+ Titik</button>
             <button type="button" class="m-btn" onclick="openFbModal()">Sync DB</button>
@@ -1731,62 +1731,9 @@
       return 'online';
     }
 
-function matchCustomerRecordForNode(node) {
-      if (!node || !Array.isArray(allRecords)) return null;
-      const nodeIdUpper = String(node.id || '').toUpperCase();
-      const nodeIp = getNodeIp(node);
-      const nodeNameLower = String(node.nama || '').trim().toLowerCase();
-
-      return allRecords.find(r => {
-        const expectedId = 'MAP-' + String(r.id || r.nik || '').replace(/[^A-Z0-9_-]/gi, '').slice(-16).toUpperCase();
-        if (expectedId && expectedId === nodeIdUpper) return true;
-        if (nodeIp && String(r.ipModemOnt || '').trim() === nodeIp) return true;
-        if (nodeNameLower && String(r.namaLengkap || '').trim().toLowerCase() === nodeNameLower) return true;
-        return false;
-      }) || null;
-    }
-
-    function isPrivateIpv4(ipStr) {
-      const m = String(ipStr || '').trim().match(/^(\d{1,3})\.(\d{1,3})\.(\d{1,3})\.(\d{1,3})$/);
-      if (!m) return false;
-      const a = Number(m[1]), b = Number(m[2]);
-      if (a === 10) return true;
-      if (a === 192 && b === 168) return true;
-      if (a === 172 && b >= 16 && b <= 31) return true;
-      return false;
-    }
-
-    function syncOntStatusFromRecordsToMapNodes() {
-      if (!Array.isArray(nodes) || !Array.isArray(allRecords)) return;
-      let changed = false;
-
-      nodes.forEach((n, idx) => {
-        const rec = matchCustomerRecordForNode(n);
-        if (rec && rec.ontStatus) {
-          const st = normalizeStatusKey(rec.ontStatus);
-          if (nodes[idx].status !== st) {
-            nodes[idx].status = st;
-            nodes[idx].lastIpCheck = rec.ontLastUpdated || new Date().toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' });
-            nodes[idx].lastIpLatency = st === 'online' ? 'Sync Netwatch / ONLINE' : 'Sync Netwatch / OFFLINE';
-            changed = true;
-          }
-        }
-      });
-
-      if (changed) {
-        try { localStorage.setItem('nsnet_map_v3_nodes', JSON.stringify(nodes)); } catch (_) {}
-        if (mapInitialized && typeof renderMapAndList === 'function') {
-          renderMapAndList();
-        }
-      }
-    }
-
     function getCustomerOntStatus(rec) {
-      if (rec && rec.ontStatus) {
-        return normalizeStatusKey(rec.ontStatus);
-      }
       const mNode = findMapNodeForCustomer(rec);
-      const st = (mNode && mNode.status) || 'online';
+      const st = (mNode && mNode.status) || rec.ontStatus || 'online';
       return normalizeStatusKey(st);
     }
 
@@ -2157,7 +2104,6 @@ function matchCustomerRecordForNode(node) {
       const sorted = (records || []).sort((a, b) => (b.updatedAt || b.createdAt) - (a.updatedAt || a.createdAt));
       const sig = computeRecordsSignature(sorted);
       allRecords = sorted;
-      syncOntStatusFromRecordsToMapNodes();
       if (sig !== lastRenderedSignature) {
         lastRenderedSignature = sig;
         renderDataList();
@@ -2237,8 +2183,11 @@ function matchCustomerRecordForNode(node) {
             try { await window.syncRecordToFirebaseCloud(localRec); } catch (_) {}
           }
         } else {
-          mergedMap.set(id, cloudRec);
-          await saveRecordLocalOnly(cloudRec);
+          const effectiveRec = (localRec && !cloudRec.ontStatus && localRec.ontStatus)
+            ? { ...cloudRec, ontStatus: localRec.ontStatus }
+            : cloudRec;
+          mergedMap.set(id, effectiveRec);
+          await saveRecordLocalOnly(effectiveRec);
         }
       }
 
@@ -3460,11 +3409,15 @@ function matchCustomerRecordForNode(node) {
       const infoText = [rec.jenisMerekOnt, cleanIp ? ('IP: ' + cleanIp) : '', rec.keterangan].filter(Boolean).join(' • ') || 'Pelanggan NSNET';
       const existingIdx = nodes.findIndex(n => n.id === nodeId || (n.nama && n.nama.toLowerCase() === rec.namaLengkap.toLowerCase() && n.role === 'pelanggan'));
 
+      const resolvedOntStatus = rec.ontStatus
+        ? normalizeStatusKey(rec.ontStatus)
+        : (existingIdx !== -1 ? normalizeStatusKey(nodes[existingIdx].status) : (cleanIp ? 'online' : 'offline'));
+
       const payload = {
         id: existingIdx !== -1 ? nodes[existingIdx].id : nodeId,
         nama: rec.namaLengkap,
         role: 'pelanggan',
-        status: existingIdx !== -1 ? (nodes[existingIdx].status || (cleanIp ? 'online' : 'offline')) : (cleanIp ? 'online' : 'offline'),
+        status: resolvedOntStatus,
         server: rec.wilayahPemasangan || 'NSNET',
         owner: rec.nomorHp || 'Admin NSNET',
         ipOnt: cleanIp || (existingIdx !== -1 ? (nodes[existingIdx].ipOnt || '') : ''),
@@ -3683,7 +3636,7 @@ function matchCustomerRecordForNode(node) {
       });
     }
 
-    let autoIpMonitorEnabled = true;
+    let autoIpMonitorEnabled = false;
     let autoIpMonitorTimer = null;
     let isBulkCheckingIps = false;
 
@@ -3750,20 +3703,6 @@ function matchCustomerRecordForNode(node) {
       const n = nodes[idx];
       const ipStr = getNodeIp(n);
       const timeNowStr = new Date().toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
-      const matchedRec = matchCustomerRecordForNode(n);
-
-      if (ipStr && isPrivateIpv4(ipStr) && matchedRec && matchedRec.ontStatus) {
-        const cloudSt = normalizeStatusKey(matchedRec.ontStatus);
-        nodes[idx].status = cloudSt;
-        nodes[idx].lastIpCheck = matchedRec.ontLastUpdated || timeNowStr;
-        nodes[idx].lastIpLatency = cloudSt === 'online' ? 'Sync Netwatch / ONLINE' : 'Sync Netwatch / OFFLINE';
-        if (!skipPersist) await persist();
-        if (selectedNodeId === nodes[idx].id) showDetailCard(nodes[idx].id);
-        if (notify) {
-          showToast('IP privat ' + ipStr + ' mengikuti status Netwatch/Firebase: ' + cloudSt.toUpperCase(), 'info');
-        }
-        return;
-      }
 
       if (!ipStr) {
         if ((n.role || 'pelanggan').toLowerCase() === 'pelanggan') {
@@ -3785,22 +3724,12 @@ function matchCustomerRecordForNode(node) {
 
       const { reachable, elapsedMs } = await probeIpReachability(ipStr, 2800);
 
-      const nextSt = reachable ? 'online' : 'offline';
-      const statusChanged = nodes[idx].status !== nextSt;
-      nodes[idx].status = nextSt;
       nodes[idx].lastIpCheck = timeNowStr;
       nodes[idx].lastIpLatency = reachable
-        ? ('Terjangkau / ONLINE (' + elapsedMs + ' ms)')
-        : 'Tidak terjangkau / OFFLINE';
+        ? ('Terjangkau (' + elapsedMs + ' ms)')
+        : 'Tidak terjangkau (cek Netwatch / status manual)';
 
       const finalLatencyText = `${nodes[idx].lastIpLatency} (${nodes[idx].lastIpCheck})`;
-
-      if (matchedRec && (statusChanged || matchedRec.ontStatus !== nextSt)) {
-        matchedRec.ontStatus = nextSt;
-        matchedRec.updatedAt = Date.now();
-        await saveRecordToDB(matchedRec, skipPersist);
-        if (!skipPersist) await loadAllRecords();
-      }
 
       if (!skipPersist) {
         await persist();
