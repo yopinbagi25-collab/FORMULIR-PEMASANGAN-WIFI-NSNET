@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>NSNET - FORMULIR PEMASANGAN &amp; PETA MONITORING JARINGAN</title>
+  <title>NSNET - MONITORING ONT, PEMASANGAN &amp; PETA JARINGAN</title>
 
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -567,6 +567,33 @@
       .map-sidebar { position: absolute; right: 0; top: 0; bottom: 0; }
       .coord-box { bottom: 60px; right: 10px; font-size: 11px; }
     }
+  
+    .st-redaman { background: #d97706; color: #fff; }
+    .stat-btn.redaman { background: rgba(217, 119, 6, 0.22); color: #fbbf24; border-color: #d97706; }
+    .drop-redaman { background: #d97706; }
+    .role-pill.redaman-pill {
+      background: rgba(217, 119, 6, 0.2);
+      color: #fbbf24;
+      border-color: rgba(245, 158, 11, 0.5);
+    }
+    .st-nonaktif { background: #475569; color: #f8fafc; }
+    .stat-btn.nonaktif { background: rgba(71, 85, 105, 0.35); color: #cbd5e1; border-color: #64748b; }
+    .drop-nonaktif { background: #475569; }
+    .role-pill.nonaktif-pill {
+      background: rgba(71, 85, 105, 0.35);
+      color: #cbd5e1;
+      border-color: rgba(148, 163, 184, 0.5);
+    }
+    .map-canvas-none #map .leaflet-tile-pane {
+      display: none !important;
+    }
+    .map-canvas-none #map {
+      background: #f8fafc !important;
+    }
+    .map-canvas-none .marker-tag {
+      box-shadow: 0 2px 6px rgba(15, 23, 42, 0.22);
+    }
+
   </style>
 </head>
 <body class="min-h-screen bg-[#0f172a] text-slate-100 pb-10 selection:bg-emerald-500 selection:text-white">
@@ -1029,6 +1056,9 @@
             <span id="totalRecordsBadge" class="inline-block bg-emerald-500/20 text-emerald-300 border border-emerald-500/40 px-2.5 py-0.5 rounded text-xs font-extrabold">
               0 Pelanggan
             </span>
+            <button type="button" id="ontFilterAll" onclick="setOntListFilter('all')" class="px-2.5 py-0.5 rounded-full text-xs font-extrabold bg-slate-700 text-white border border-slate-500">Semua: <span id="ontCountAll">0</span></button>
+            <button type="button" id="ontFilterOnline" onclick="setOntListFilter('online')" class="px-2.5 py-0.5 rounded-full text-xs font-extrabold bg-emerald-950 text-emerald-300 border border-emerald-600/60">ONT Hidup: <span id="ontCountOnline">0</span></button>
+            <button type="button" id="ontFilterOffline" onclick="setOntListFilter('offline')" class="px-2.5 py-0.5 rounded-full text-xs font-extrabold bg-rose-950 text-rose-300 border border-rose-600/60">ONT Mati: <span id="ontCountOffline">0</span></button>
           </div>
 
           <button type="button" id="btnDeleteAll"
@@ -1074,7 +1104,9 @@
           <div class="stats-bar">
             <div class="stat-btn all active" id="fbtn-all" onclick="setFilter('all')">SEMUA: <span id="c-all">0</span></div>
             <div class="stat-btn online" id="fbtn-online" onclick="setFilter('online')">ONLINE: <span id="c-online">0</span></div>
-            <div class="stat-btn offline" id="fbtn-offline" onclick="setFilter('offline')">OFFLINE: <span id="c-offline">0</span></div>
+            <div class="stat-btn redaman" id="fbtn-redaman" onclick="setFilter('redaman')">REDAMAN LEMAH: <span id="c-redaman">0</span></div>
+            <div class="stat-btn offline" id="fbtn-offline" onclick="setFilter('offline')">OFFLINE / MATI: <span id="c-offline">0</span></div>
+            <div class="stat-btn nonaktif" id="fbtn-nonaktif" onclick="setFilter('nonaktif')">NONAKTIF: <span id="c-nonaktif">0</span></div>
           </div>
 
           <div class="map-top-actions">
@@ -1103,6 +1135,7 @@
           </div>
 
           <div class="layer-bar">
+            <button type="button" id="l-none" onclick="setLayer('none')">TANPA PETA</button>
             <button type="button" id="l-gmaps" class="active" onclick="setLayer('gmaps')">GMAPS</button>
             <button type="button" id="l-light" onclick="setLayer('light')">LIGHT</button>
             <button type="button" id="l-sat" onclick="setLayer('sat')">SAT</button>
@@ -1133,6 +1166,10 @@
         <tr>
           <td class="lbl">🌐 IP ONT</td>
           <td class="val" id="dIpOnt" style="font-family:monospace;color:#6ee7b7;">-</td>
+        </tr>
+        <tr>
+          <td class="lbl">📶 Redaman / Sinyal</td>
+          <td class="val" id="dRedaman">-</td>
         </tr>
         <tr>
           <td class="lbl">⚡ Hasil Cek IP</td>
@@ -1206,6 +1243,11 @@
       <div class="f-row">
         <label>ALAMAT IP ONT / MODEM</label>
         <input type="text" id="mIpOnt" placeholder="192.168.1.1 / 10.10.1.20" />
+      </div>
+      <div class="f-row">
+        <label>REDAMAN OPTIK (dBm) — Opsional</label>
+        <input type="text" id="mRedaman" placeholder="Contoh: -18.5 dBm atau -26.5 dBm" />
+        <div class="f-note">Nilai lebih buruk dari -25 dBm otomatis ditandai redaman lemah jika status online.</div>
       </div>
       <div class="f-row">
         <label>INFO ALAT / ONT</label>
@@ -1656,6 +1698,97 @@
     let lastClearAllTimestamp = 0;
     let pickCoordinateMode = false;
 
+    let ontListFilter = 'all';
+
+    function setOntListFilter(mode) {
+      ontListFilter = mode || 'all';
+      ['all', 'online', 'offline'].forEach(k => {
+        const btn = document.getElementById('ontFilter' + k.charAt(0).toUpperCase() + k.slice(1));
+        if (!btn) return;
+        if (k === ontListFilter) {
+          btn.classList.add('ring-2', 'ring-white');
+        } else {
+          btn.classList.remove('ring-2', 'ring-white');
+        }
+      });
+      renderDataList();
+    }
+
+    function findMapNodeForCustomer(rec) {
+      if (!rec || !Array.isArray(nodes)) return null;
+      const nodeId = 'MAP-' + String(rec.id || rec.nik || '').replace(/[^A-Z0-9_-]/gi, '').slice(-16).toUpperCase();
+      return nodes.find(n =>
+        n.id === nodeId ||
+        (n.role === 'pelanggan' && n.nama && rec.namaLengkap && n.nama.toLowerCase() === rec.namaLengkap.toLowerCase())
+      ) || null;
+    }
+
+    function normalizeStatusKey(val) {
+      const s = String(val || 'online').trim().toLowerCase();
+      if (s === 'offline' || s === 'mati' || s === 'off' || s === 'down') return 'offline';
+      if (s === 'nonaktif' || s === 'inactive' || s === 'disabled' || s === 'suspend') return 'nonaktif';
+      return 'online';
+    }
+
+    function getCustomerOntStatus(rec) {
+      const mNode = findMapNodeForCustomer(rec);
+      const st = (mNode && mNode.status) || rec.ontStatus || 'online';
+      return normalizeStatusKey(st);
+    }
+
+    function extractDbmValue(text) {
+      if (!text) return null;
+      const m = String(text).match(/(-?\d+(?:[.,]\d+)?)\s*dbm/i);
+      if (!m) return null;
+      const num = parseFloat(m[1].replace(',', '.'));
+      return isNaN(num) ? null : num;
+    }
+
+    function getNodeVisualState(n) {
+      const st = normalizeStatusKey(n.status || 'online');
+      if (st === 'offline') return 'offline';
+      if (st === 'nonaktif') return 'nonaktif';
+      const dbm = extractDbmValue((n.redaman || '') + ' ' + (n.info || ''));
+      if (dbm !== null && dbm < -25) return 'redaman';
+      return 'online';
+    }
+
+    async function toggleCustomerOntStatus(recordId) {
+      const rec = allRecords.find(r => r.id === recordId);
+      if (!rec) return;
+      const currentSt = getCustomerOntStatus(rec);
+      const nextSt = currentSt === 'offline' ? 'online' : 'offline';
+
+      rec.ontStatus = nextSt;
+      rec.ontLastUpdated = new Date().toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' });
+      rec.updatedAt = Date.now();
+
+      await saveRecordToDB(rec);
+
+      const parsed = parseLatLngString(rec.koordinat || '');
+      if (parsed) {
+        upsertCustomerMapNode(rec);
+        const mNode = findMapNodeForCustomer(rec);
+        if (mNode) {
+          mNode.status = nextSt;
+          try { localStorage.setItem('nsnet_map_v3_nodes', JSON.stringify(nodes)); } catch (_) {}
+          if (typeof window.syncMapNodesToFirebase === 'function') {
+            await window.syncMapNodesToFirebase(nodes);
+          }
+        }
+      }
+
+      await loadAllRecords();
+      if (mapInitialized && typeof renderMapAndList === 'function') {
+        renderMapAndList();
+      }
+      showToast(
+        'ONT ' + rec.namaLengkap + ' diubah menjadi ' + nextSt.toUpperCase(),
+        nextSt === 'online' ? 'success' : 'error'
+      );
+    }
+
+
     // Navigasi antar Tab Utama
     function switchMainTab(tabName) {
       const formSec = document.getElementById('viewFormSection');
@@ -1905,7 +2038,8 @@
         const action = btn.dataset.action;
         const id = btn.dataset.id;
 
-        if (action === 'view') viewRecord(id);
+        if (action === 'toggle-ont') toggleCustomerOntStatus(id);
+        else if (action === 'view') viewRecord(id);
         else if (action === 'edit') editRecord(id);
         else if (action === 'delete') confirmDeleteSingle(id);
         else if (action === 'mapview') locateCustomerOnMap(id);
@@ -2469,9 +2603,19 @@
       const badge = document.getElementById('totalRecordsBadge');
       const keyword = (document.getElementById('searchInput').value || '').toLowerCase().trim();
 
+      const onlineCount = allRecords.filter(r => getCustomerOntStatus(r) === 'online').length;
+      const offlineCount = allRecords.filter(r => getCustomerOntStatus(r) === 'offline').length;
       badge.textContent = allRecords.length + ' Pelanggan';
+      const elAll = document.getElementById('ontCountAll');
+      const elOn = document.getElementById('ontCountOnline');
+      const elOff = document.getElementById('ontCountOffline');
+      if (elAll) elAll.textContent = allRecords.length;
+      if (elOn) elOn.textContent = onlineCount;
+      if (elOff) elOff.textContent = offlineCount;
 
       const filtered = allRecords.filter(r => {
+        const st = getCustomerOntStatus(r);
+        if (ontListFilter !== 'all' && st !== ontListFilter) return false;
         if (!keyword) return true;
         return (
           (r.namaLengkap || '').toLowerCase().includes(keyword) ||
@@ -2483,7 +2627,8 @@
           (r.jenisMerekOnt || '').toLowerCase().includes(keyword) ||
           (r.ipModemOnt || '').toLowerCase().includes(keyword) ||
           (r.pekerjaan || '').toLowerCase().includes(keyword) ||
-          (r.keterangan || '').toLowerCase().includes(keyword)
+          (r.keterangan || '').toLowerCase().includes(keyword) ||
+          st.includes(keyword)
         );
       });
 
@@ -2518,8 +2663,14 @@
 
         const unifiedTdClass = 'py-3.5 px-5 text-sm sm:text-[15px] font-bold text-center border-r border-[#334155]/70 whitespace-nowrap w-auto';
 
+        const ontSt = getCustomerOntStatus(item);
+        const ontBadgeHtml = ontSt === 'offline'
+          ? '<button type="button" data-action="toggle-ont" data-id="' + item.id + '" title="Klik untuk ubah status ONT" class="px-3 py-1.5 rounded-full text-xs font-black bg-rose-600 hover:bg-rose-500 text-white shadow cursor-pointer transition">ONT MATI (OFF)</button>'
+          : '<button type="button" data-action="toggle-ont" data-id="' + item.id + '" title="Klik untuk ubah status ONT" class="px-3 py-1.5 rounded-full text-xs font-black bg-emerald-600 hover:bg-emerald-500 text-white shadow cursor-pointer transition">ONT HIDUP (ON)</button>';
+
         rowsHtml += '<tr class="hover:bg-slate-800/60 transition align-middle">' +
           '<td class="py-3.5 px-4 text-xs sm:text-sm font-semibold text-slate-200 text-center border-r border-[#334155]/70 whitespace-nowrap w-auto">' + (idx + 1) + '</td>' +
+          '<td class="' + unifiedTdClass + '">' + ontBadgeHtml + '</td>' +
           '<td class="' + unifiedTdClass + ' text-cyan-400">' + formatDateIndo(item.tanggalPemasangan) + '</td>' +
           '<td class="' + unifiedTdClass + ' text-emerald-400">' + safeNik + '</td>' +
           '<td class="' + unifiedTdClass + ' text-white">' + safeName + '</td>' +
@@ -2563,6 +2714,7 @@
             '<thead>' +
               '<tr class="bg-[#0f172a] text-slate-200 text-xs uppercase tracking-wider border-b border-[#334155]">' +
                 '<th class="py-3.5 px-4 text-[11px] sm:text-xs font-extrabold text-center border-r border-[#334155] whitespace-nowrap w-auto">NO</th>' +
+                '<th class="py-3.5 px-5 font-extrabold text-center border-r border-[#334155] whitespace-nowrap w-auto">STATUS ONT</th>' +
                 '<th class="py-3.5 px-5 font-extrabold text-center border-r border-[#334155] whitespace-nowrap w-auto">TGL PASANG</th>' +
                 '<th class="py-3.5 px-5 font-extrabold text-center border-r border-[#334155] whitespace-nowrap w-auto">NIK</th>' +
                 '<th class="py-3.5 px-5 font-extrabold text-center border-r border-[#334155] whitespace-nowrap w-auto">NAMA LENGKAP</th>' +
@@ -3398,12 +3550,27 @@
     }
 
     function setLayer(name) {
-      if (!map || !layers[name]) return;
-      map.removeLayer(curLayer);
-      curLayer = layers[name];
-      map.addLayer(curLayer);
+      if (!map) return;
+      const shellEl = document.querySelector('.map-shell');
+      if (name === 'none') {
+        if (curLayer && map.hasLayer(curLayer)) {
+          map.removeLayer(curLayer);
+        }
+        curLayer = null;
+        if (shellEl) shellEl.classList.add('map-canvas-none');
+      } else if (layers[name]) {
+        if (shellEl) shellEl.classList.remove('map-canvas-none');
+        if (curLayer && map.hasLayer(curLayer)) {
+          map.removeLayer(curLayer);
+        }
+        curLayer = layers[name];
+        map.addLayer(curLayer);
+      } else {
+        return;
+      }
       document.querySelectorAll('.layer-bar button').forEach(b => b.classList.remove('active'));
-      document.getElementById('l-' + name).classList.add('active');
+      const activeBtn = document.getElementById('l-' + name);
+      if (activeBtn) activeBtn.classList.add('active');
     }
 
     function extractIpAddress(text) {
@@ -3419,11 +3586,11 @@
 
     function makePinIcon(n) {
       const role = (n.role || 'pelanggan').toLowerCase();
-      const status = (n.status || 'online').toLowerCase();
+      const visState = getNodeVisualState(n);
       const ipStr = getNodeIp(n);
 
-      let dropCls = status === 'offline' ? 'drop-offline' : 'drop-online';
-      let tagBg = status === 'offline' ? '#dc2626' : '#16a34a';
+      let dropCls = visState === 'offline' ? 'drop-offline' : (visState === 'nonaktif' ? 'drop-nonaktif' : (visState === 'redaman' ? 'drop-redaman' : 'drop-online'));
+      let tagBg = visState === 'offline' ? '#dc2626' : (visState === 'nonaktif' ? '#475569' : (visState === 'redaman' ? '#d97706' : '#16a34a'));
       let iconSym = '🏠';
 
       if (role === 'server') {
@@ -3497,23 +3664,23 @@
         if (timer) clearTimeout(timer);
       }
 
-      const nextStatus = reachable ? 'online' : 'offline';
-      nodes[idx].status = nextStatus;
       nodes[idx].lastIpCheck = new Date().toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
-      nodes[idx].lastIpLatency = reachable ? (elapsedMs + ' ms') : 'Timeout / Tidak merespons';
+      nodes[idx].lastIpLatency = reachable ? ('Terjangkau (' + elapsedMs + ' ms)') : 'Tidak terjangkau dari browser (pakai Ganti Status / router)';
 
       if (pingStatusEl) {
         pingStatusEl.textContent = reachable
           ? ('Terjangkau (' + elapsedMs + ' ms)')
-          : 'Tidak merespons dari browser';
-        pingStatusEl.style.color = reachable ? '#4ade80' : '#f87171';
+          : 'Tidak terjangkau dari browser';
+        pingStatusEl.style.color = reachable ? '#4ade80' : '#fbbf24';
       }
 
       persist();
       if (notify) {
         showToast(
-          'IP ' + ipStr + ' (' + n.nama + '): ' + (reachable ? 'ONLINE (' + elapsedMs + ' ms)' : 'OFFLINE / Tidak merespons'),
-          reachable ? 'success' : 'error'
+          reachable
+            ? ('IP ' + ipStr + ' (' + n.nama + ') merespons (' + elapsedMs + ' ms)')
+            : ('IP ' + ipStr + ' (' + n.nama + ') tidak merespons dari browser — status ONT tidak diubah otomatis, gunakan Ganti Status bila perlu'),
+          reachable ? 'success' : 'info'
         );
       }
     }
@@ -3541,11 +3708,15 @@
       const lookup = Object.fromEntries(nodes.map(x => [x.id.toUpperCase(), x]));
 
       document.getElementById('c-all').textContent = nodes.length;
-      document.getElementById('c-online').textContent = nodes.filter(x => x.status === 'online').length;
-      document.getElementById('c-offline').textContent = nodes.filter(x => x.status === 'offline').length;
+      document.getElementById('c-online').textContent = nodes.filter(x => getNodeVisualState(x) === 'online').length;
+      document.getElementById('c-redaman').textContent = nodes.filter(x => getNodeVisualState(x) === 'redaman').length;
+      document.getElementById('c-offline').textContent = nodes.filter(x => getNodeVisualState(x) === 'offline').length;
+      const cNonaktif = document.getElementById('c-nonaktif');
+      if (cNonaktif) cNonaktif.textContent = nodes.filter(x => getNodeVisualState(x) === 'nonaktif').length;
 
       const list = nodes.filter(n => {
-        const okFilter = filterMode === 'all' || n.status === filterMode;
+        const vState = getNodeVisualState(n);
+        const okFilter = filterMode === 'all' || vState === filterMode || (filterMode === 'online' && vState === 'redaman');
         const okQuery = !q ||
           n.nama.toLowerCase().includes(q) ||
           (n.server || '').toLowerCase().includes(q) ||
@@ -3558,7 +3729,8 @@
         if (n.parent) {
           const p = lookup[n.parent.toUpperCase()];
           if (p) {
-            const lineColor = n.status === 'offline' ? '#ef4444' : '#16a34a';
+            const vStLine = getNodeVisualState(n);
+            const lineColor = vStLine === 'offline' ? '#ef4444' : (vStLine === 'nonaktif' ? '#64748b' : (vStLine === 'redaman' ? '#f59e0b' : '#16a34a'));
 
             L.polyline([[p.lat, p.lng], [n.lat, n.lng]], {
               color: lineColor,
@@ -3616,9 +3788,14 @@
       list.forEach(n => {
         const div = document.createElement('div');
         div.className = 'item-card';
-        const badge = n.status === 'online'
-          ? '<span class="st-badge st-online">ONLINE</span>'
-          : '<span class="st-badge st-offline">OFFLINE</span>';
+        const vStSb = getNodeVisualState(n);
+        const badge = vStSb === 'offline'
+          ? '<span class="st-badge st-offline">MATI / OFF</span>'
+          : (vStSb === 'nonaktif'
+            ? '<span class="st-badge st-nonaktif">NONAKTIF</span>'
+            : (vStSb === 'redaman'
+              ? '<span class="st-badge st-redaman">REDAMAN</span>'
+              : '<span class="st-badge st-online">HIDUP / ON</span>'));
 
         div.innerHTML = `
           <div class="item-top" onclick="focusAndOpen('${n.id}')">
@@ -3649,24 +3826,31 @@
       imgEl.src = n.photo && n.photo.trim() ? n.photo.trim() : FALLBACK_PHOTO;
 
       const role = (n.role || 'pelanggan').toUpperCase();
-      const isOnline = (n.status || 'online') === 'online';
+      const vStDetail = getNodeVisualState(n);
+      const isOnline = vStDetail !== 'offline';
 
       const pill = document.getElementById('dRolePill');
       pill.textContent = (role === 'SERVER' ? '🖥️ ' : '🏠 ') + role;
-      pill.className = 'role-pill' + (role === 'SERVER' ? ' server-pill' : (!isOnline ? ' offline-pill' : ''));
+      pill.className = 'role-pill' + (role === 'SERVER' ? ' server-pill' : (vStDetail === 'offline' ? ' offline-pill' : (vStDetail === 'nonaktif' ? ' nonaktif-pill' : (vStDetail === 'redaman' ? ' redaman-pill' : ''))));
 
       const stBadge = document.getElementById('dStatusBadge');
-      stBadge.textContent = isOnline ? 'ONLINE' : 'OFFLINE';
-      stBadge.className = 'st-badge ' + (isOnline ? 'st-online' : 'st-offline');
+      stBadge.textContent = vStDetail === 'offline' ? 'ONT MATI' : (vStDetail === 'nonaktif' ? 'NONAKTIF' : (vStDetail === 'redaman' ? 'REDAMAN LEMAH' : 'ONT HIDUP'));
+      stBadge.className = 'st-badge ' + (vStDetail === 'offline' ? 'st-offline' : (vStDetail === 'nonaktif' ? 'st-nonaktif' : (vStDetail === 'redaman' ? 'st-redaman' : 'st-online')));
 
       const ipVal = getNodeIp(n);
+      const redamanVal = n.redaman || (extractDbmValue(n.info || '') !== null ? (extractDbmValue(n.info || '') + ' dBm') : '-');
       document.getElementById('dName').textContent = n.nama;
       document.getElementById('dIpOnt').textContent = ipVal || '-';
+      const redamanEl = document.getElementById('dRedaman');
+      if (redamanEl) {
+        redamanEl.textContent = redamanVal;
+        redamanEl.style.color = vStDetail === 'redaman' ? '#fbbf24' : '#e2e8f0';
+      }
       document.getElementById('dPingStatus').textContent = n.lastIpLatency
-        ? `${n.lastIpLatency} (${n.lastIpCheck || ''})`
+        ? `${n.lastIpLatency}${n.lastIpCheck ? ' (' + n.lastIpCheck + ')' : ''}`
         : (ipVal ? 'Belum dicek' : 'Tidak ada IP');
       document.getElementById('dPingStatus').style.color = n.lastIpLatency
-        ? (isOnline ? '#4ade80' : '#f87171')
+        ? (n.lastIpLatency.startsWith('Terjangkau') ? '#4ade80' : '#fbbf24')
         : '#94a3b8';
       document.getElementById('dServer').textContent = n.server || '-';
       document.getElementById('dOwner').textContent = n.owner || '-';
@@ -3737,11 +3921,23 @@
       } catch (e) { console.error(e); }
     }
 
-    function toggleStatus(id) {
+    async function toggleStatus(id) {
       const idx = nodes.findIndex(x => x.id === id);
       if (idx !== -1) {
-        nodes[idx].status = nodes[idx].status === 'online' ? 'offline' : 'online';
-        persist();
+        const nextSt = nodes[idx].status === 'online' ? 'offline' : 'online';
+        nodes[idx].status = nextSt;
+        await persist();
+        const matchedRec = allRecords.find(r => {
+          const expectedId = 'MAP-' + String(r.id || r.nik || '').replace(/[^A-Z0-9_-]/gi, '').slice(-16).toUpperCase();
+          return expectedId === nodes[idx].id || (r.namaLengkap && r.namaLengkap.toLowerCase() === String(nodes[idx].nama || '').toLowerCase());
+        });
+        if (matchedRec) {
+          matchedRec.ontStatus = nextSt;
+          matchedRec.updatedAt = Date.now();
+          await saveRecordToDB(matchedRec);
+          await loadAllRecords();
+        }
+        showToast('Status ' + nodes[idx].nama + ': ' + nextSt.toUpperCase(), nextSt === 'online' ? 'success' : 'error');
       }
     }
 
@@ -3825,6 +4021,7 @@
       document.getElementById('mOwner').value = n.owner || '';
       document.getElementById('mParent').value = n.parent || '';
       document.getElementById('mIpOnt').value = getNodeIp(n) || '';
+      document.getElementById('mRedaman').value = n.redaman || '';
       document.getElementById('mInfo').value = n.info || '';
       document.getElementById('mPhotoFile').value = '';
       updateMapPhotoPreviewUI(n.photo || '');
@@ -3844,6 +4041,7 @@
         owner: document.getElementById('mOwner').value.trim(),
         parent: document.getElementById('mParent').value.trim().toUpperCase(),
         ipOnt: document.getElementById('mIpOnt').value.trim(),
+        redaman: (document.getElementById('mRedaman') ? document.getElementById('mRedaman').value.trim() : ''),
         info: document.getElementById('mInfo').value.trim(),
         photo: currentPhotoData,
         lat: parseFloat(document.getElementById('mLat').value),
