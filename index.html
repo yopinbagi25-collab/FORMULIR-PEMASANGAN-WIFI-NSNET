@@ -3694,6 +3694,9 @@
       }
 
       await persist();
+      if (selectedNodeId === nodes[idx].id) {
+        showDetailCard(nodes[idx].id);
+      }
       if (notify) {
         showToast(
           reachable
