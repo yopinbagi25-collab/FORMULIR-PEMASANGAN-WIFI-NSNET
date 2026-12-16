@@ -1111,7 +1111,8 @@
 
           <div class="map-top-actions">
             <button type="button" class="m-btn m-btn-emerald" onclick="syncFromPelangganList()" title="Ambil koordinat pelanggan yang belum ada di peta">↻ Tarik Pelanggan</button>
-            <button type="button" class="m-btn m-btn-blue" onclick="checkAllIpsOnMap()" title="Cek keterjangkauan semua IP ONT di peta">⚡ Cek IP ONT</button>
+            <button type="button" id="btnAutoMonitorIp" class="m-btn m-btn-emerald" onclick="toggleAutoIpMonitor()" title="Pemantauan otomatis IP ONT pelanggan tanpa klik satu per satu">🔄 Auto Cek IP: AKTIF</button>
+            <button type="button" class="m-btn m-btn-blue" onclick="checkAllIpsOnMap()" title="Cek keterjangkauan semua IP ONT di peta sekarang">⚡ Cek Semua IP</button>
             <button type="button" class="m-btn m-btn-green" onclick="openAddModal()">+ Titik</button>
             <button type="button" class="m-btn" onclick="openFbModal()">Sync DB</button>
             <button type="button" class="m-btn" onclick="toggleSidebar()">Daftar</button>
@@ -1806,7 +1807,8 @@
         setTimeout(() => {
           if (window.nsnetMap) window.nsnetMap.invalidateSize();
           if (typeof renderMapAndList === 'function') renderMapAndList();
-        }, 120);
+          if (typeof startAutoIpMonitorLoop === 'function') startAutoIpMonitorLoop(true);
+        }, 150);
       } else {
         pickCoordinateMode = false;
         if (typeof closeDetailCard === 'function') closeDetailCard();
@@ -3408,7 +3410,7 @@
         id: existingIdx !== -1 ? nodes[existingIdx].id : nodeId,
         nama: rec.namaLengkap,
         role: 'pelanggan',
-        status: existingIdx !== -1 ? (nodes[existingIdx].status || 'online') : 'online',
+        status: existingIdx !== -1 ? (nodes[existingIdx].status || (cleanIp ? 'online' : 'offline')) : (cleanIp ? 'online' : 'offline'),
         server: rec.wilayahPemasangan || 'NSNET',
         owner: rec.nomorHp || 'Admin NSNET',
         ipOnt: cleanIp || (existingIdx !== -1 ? (nodes[existingIdx].ipOnt || '') : ''),
@@ -3627,109 +3629,167 @@
       });
     }
 
-    async function checkNodeIpStatus(id, notify = true) {
-      const idx = nodes.findIndex(x => x.id === id);
-      if (idx === -1) return;
-      const n = nodes[idx];
-      const ipStr = getNodeIp(n);
-      if (!ipStr) {
-        if (notify) showToast('Titik "' + n.nama + '" belum memiliki alamat IP ONT.', 'error');
-        return;
-      }
+    let autoIpMonitorEnabled = true;
+    let autoIpMonitorTimer = null;
+    let isBulkCheckingIps = false;
 
-      const pingStatusEl = document.getElementById('dPingStatus');
-      if (pingStatusEl) {
-        pingStatusEl.textContent = 'Mengecek ' + ipStr + '...';
-        pingStatusEl.style.color = '#fbbf24';
+    function toggleAutoIpMonitor() {
+      autoIpMonitorEnabled = !autoIpMonitorEnabled;
+      const btn = document.getElementById('btnAutoMonitorIp');
+      if (btn) {
+        if (autoIpMonitorEnabled) {
+          btn.textContent = '🔄 Auto Cek IP: AKTIF';
+          btn.className = 'm-btn m-btn-emerald';
+          startAutoIpMonitorLoop(true);
+          showToast('Pemantauan otomatis IP ONT diaktifkan (cek tiap 15 detik).', 'success');
+        } else {
+          btn.textContent = '⏸ Auto Cek IP: MATI';
+          btn.className = 'm-btn';
+          if (autoIpMonitorTimer) {
+            clearInterval(autoIpMonitorTimer);
+            autoIpMonitorTimer = null;
+          }
+          showToast('Pemantauan otomatis IP ONT dijeda.', 'info');
+        }
       }
-      if (notify) showToast('Mengecek keterjangkauan IP ONT ' + ipStr + '...', 'info');
+    }
 
+    function startAutoIpMonitorLoop(runImmediately = true) {
+      if (autoIpMonitorTimer) {
+        clearInterval(autoIpMonitorTimer);
+        autoIpMonitorTimer = null;
+      }
+      if (!autoIpMonitorEnabled) return;
+      if (runImmediately) {
+        checkAllIpsOnMap(true);
+      }
+      autoIpMonitorTimer = setInterval(() => {
+        if (!autoIpMonitorEnabled) return;
+        const mapSec = document.getElementById('viewMapSection');
+        if (mapSec && !mapSec.classList.contains('hidden')) {
+          checkAllIpsOnMap(true);
+        }
+      }, 15000);
+    }
+
+    async function probeIpReachability(ipStr, timeoutMs = 2800) {
       const controller = typeof AbortController !== 'undefined' ? new AbortController() : null;
-      const timer = controller ? setTimeout(() => controller.abort(), 3200) : null;
-      let reachable = false;
-      let elapsedMs = 0;
+      const timer = controller ? setTimeout(() => controller.abort(), timeoutMs) : null;
       const startTs = performance.now();
-
       try {
         await fetch('http://' + ipStr + '/?_nsnet_ping=' + Date.now(), {
           mode: 'no-cors',
           cache: 'no-store',
           signal: controller ? controller.signal : undefined
         });
-        elapsedMs = Math.round(performance.now() - startTs);
-        reachable = true;
+        return { reachable: true, elapsedMs: Math.round(performance.now() - startTs) };
       } catch (err) {
-        elapsedMs = Math.round(performance.now() - startTs);
-        // Dalam mode no-cors di browser, respons HTTP/TCP dari IP lokal/LAN sering memicu opaque response atau abort/network error
-        if (err && err.name === 'AbortError') {
-          reachable = false;
-        } else {
-          reachable = false;
-        }
+        return { reachable: false, elapsedMs: Math.round(performance.now() - startTs) };
       } finally {
         if (timer) clearTimeout(timer);
       }
+    }
+
+    async function checkNodeIpStatus(id, notify = true, skipPersist = false) {
+      const idx = nodes.findIndex(x => x.id === id);
+      if (idx === -1) return;
+      const n = nodes[idx];
+      const ipStr = getNodeIp(n);
+      const timeNowStr = new Date().toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+
+      if (!ipStr) {
+        if ((n.role || 'pelanggan').toLowerCase() === 'pelanggan') {
+          nodes[idx].status = 'offline';
+          nodes[idx].lastIpCheck = timeNowStr;
+          nodes[idx].lastIpLatency = 'Tidak ada IP / OFFLINE';
+          if (!skipPersist) await persist();
+        }
+        if (notify) showToast('Titik "' + n.nama + '" belum memiliki alamat IP ONT (ditandai MERAH / OFFLINE).', 'error');
+        return;
+      }
+
+      const pingStatusEl = document.getElementById('dPingStatus');
+      if (pingStatusEl && selectedNodeId === n.id) {
+        pingStatusEl.textContent = 'Mengecek ' + ipStr + '...';
+        pingStatusEl.style.color = '#fbbf24';
+      }
+      if (notify) showToast('Mengecek keterjangkauan IP ONT ' + ipStr + '...', 'info');
+
+      const { reachable, elapsedMs } = await probeIpReachability(ipStr, 2800);
 
       const nextSt = reachable ? 'online' : 'offline';
+      const statusChanged = nodes[idx].status !== nextSt;
       nodes[idx].status = nextSt;
-      nodes[idx].lastIpCheck = new Date().toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+      nodes[idx].lastIpCheck = timeNowStr;
       nodes[idx].lastIpLatency = reachable
         ? ('Terjangkau / ONLINE (' + elapsedMs + ' ms)')
         : 'Tidak terjangkau / OFFLINE';
 
-      if (pingStatusEl) {
-        pingStatusEl.textContent = reachable
-          ? ('Terjangkau / ONLINE (' + elapsedMs + ' ms)')
-          : 'Tidak terjangkau / OFFLINE';
-        pingStatusEl.style.color = reachable ? '#4ade80' : '#f87171';
-      }
+      const finalLatencyText = `${nodes[idx].lastIpLatency} (${nodes[idx].lastIpCheck})`;
 
       const matchedRec = allRecords.find(r => {
         const expectedId = 'MAP-' + String(r.id || r.nik || '').replace(/[^A-Z0-9_-]/gi, '').slice(-16).toUpperCase();
         return expectedId === nodes[idx].id || (r.namaLengkap && r.namaLengkap.toLowerCase() === String(nodes[idx].nama || '').toLowerCase());
       });
-      if (matchedRec) {
+      if (matchedRec && (statusChanged || matchedRec.ontStatus !== nextSt)) {
         matchedRec.ontStatus = nextSt;
         matchedRec.updatedAt = Date.now();
-        await saveRecordToDB(matchedRec);
-        await loadAllRecords();
+        await saveRecordToDB(matchedRec, skipPersist);
+        if (!skipPersist) await loadAllRecords();
       }
 
-      const finalLatencyText = nodes[idx].lastIpLatency
-        ? `${nodes[idx].lastIpLatency}${nodes[idx].lastIpCheck ? ' (' + nodes[idx].lastIpCheck + ')' : ''}`
-        : (reachable ? ('Terjangkau / ONLINE (' + elapsedMs + ' ms)') : 'Tidak terjangkau / OFFLINE');
-
-      await persist();
-
-      const freshPingEl = document.getElementById('dPingStatus');
-      if (freshPingEl) {
-        freshPingEl.textContent = finalLatencyText;
-        freshPingEl.style.color = reachable ? '#4ade80' : '#f87171';
+      if (!skipPersist) {
+        await persist();
       }
+
       if (selectedNodeId === nodes[idx].id) {
+        const freshPingEl = document.getElementById('dPingStatus');
+        if (freshPingEl) {
+          freshPingEl.textContent = finalLatencyText;
+          freshPingEl.style.color = reachable ? '#4ade80' : '#f87171';
+        }
         showDetailCard(nodes[idx].id);
       }
+
       if (notify) {
         showToast(
           reachable
-            ? ('IP ' + ipStr + ' (' + n.nama + ') merespons (' + elapsedMs + ' ms) — ONT ONLINE')
-            : ('IP ' + ipStr + ' (' + n.nama + ') tidak terjangkau — ONT ditandai MERAH (OFFLINE)'),
+            ? ('IP ' + ipStr + ' (' + n.nama + ') terhubung (' + elapsedMs + ' ms) — ONT HIJAU (ONLINE)')
+            : ('IP ' + ipStr + ' (' + n.nama + ') tidak terhubung — ONT MERAH (OFFLINE)'),
           reachable ? 'success' : 'error'
         );
       }
     }
 
-    async function checkAllIpsOnMap() {
-      const targets = nodes.filter(n => Boolean(getNodeIp(n)));
-      if (!targets.length) {
-        showToast('Tidak ada titik di peta yang memiliki IP ONT.', 'info');
-        return;
+    async function checkAllIpsOnMap(silent = false) {
+      if (isBulkCheckingIps) return;
+      isBulkCheckingIps = true;
+      try {
+        const targets = nodes.filter(n => (n.role || 'pelanggan').toLowerCase() !== 'server');
+        if (!targets.length) {
+          if (!silent) showToast('Tidak ada titik pelanggan di peta.', 'info');
+          return;
+        }
+        if (!silent) showToast('Memeriksa koneksi ' + targets.length + ' titik ONT secara bersamaan...', 'info');
+
+        // Jalankan pengecekan paralel per batch 6 titik agar cepat & langsung ubah warna pin di peta
+        const batchSize = 6;
+        for (let i = 0; i < targets.length; i += batchSize) {
+          const chunk = targets.slice(i, i + batchSize);
+          await Promise.all(chunk.map(t => checkNodeIpStatus(t.id, false, true)));
+        }
+
+        await loadAllRecords();
+        await persist();
+
+        if (!silent) {
+          const onCnt = targets.filter(t => t.status === 'online').length;
+          const offCnt = targets.filter(t => t.status === 'offline').length;
+          showToast('Selesai: ' + onCnt + ' ONT Hijau (Online), ' + offCnt + ' ONT Merah (Offline).', 'success');
+        }
+      } finally {
+        isBulkCheckingIps = false;
       }
-      showToast('Mengecek ' + targets.length + ' IP ONT di peta...', 'info');
-      for (const t of targets) {
-        await checkNodeIpStatus(t.id, false);
-      }
-      showToast('Selesai mengecek ' + targets.length + ' IP ONT.', 'success');
     }
 
     function renderMapAndList() {
