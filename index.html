@@ -1583,7 +1583,7 @@
 
     onValue(mapRtdbRef, (snap) => {
       const val = snap.val();
-      if (Array.isArray(val) && val.length && typeof window.applyCloudMapNodes === "function") {
+      if (val && typeof window.applyCloudMapNodes === "function") {
         window.applyCloudMapNodes(val);
       }
     }, (err) => {
@@ -3731,12 +3731,20 @@
       }
       if (notify) showToast('Mengecek keterjangkauan IP ONT ' + ipStr + '...', 'info');
 
+      const currentSt = normalizeStatusKey(nodes[idx].status);
       const { reachable, elapsedMs } = await probeIpReachability(ipStr, 2800);
 
       nodes[idx].lastIpCheck = timeNowStr;
-      nodes[idx].lastIpLatency = reachable
-        ? ('Terjangkau (' + elapsedMs + ' ms)')
-        : 'Tidak terjangkau (cek Netwatch / status manual)';
+      if (reachable) {
+        nodes[idx].lastIpLatency = 'Terjangkau (' + elapsedMs + ' ms)';
+        if (currentSt !== 'offline') {
+          nodes[idx].status = 'online';
+        }
+      } else {
+        nodes[idx].lastIpLatency = currentSt === 'offline'
+          ? 'OFFLINE / DOWN (' + timeNowStr + ')'
+          : 'Pantauan Netwatch (' + currentSt.toUpperCase() + ')';
+      }
 
       const finalLatencyText = `${nodes[idx].lastIpLatency} (${nodes[idx].lastIpCheck})`;
 
@@ -3754,11 +3762,12 @@
       }
 
       if (notify) {
+        const stNow = normalizeStatusKey(nodes[idx].status);
         showToast(
           reachable
-            ? ('IP ' + ipStr + ' (' + n.nama + ') terhubung (' + elapsedMs + ' ms) — ONT HIJAU (ONLINE)')
-            : ('IP ' + ipStr + ' (' + n.nama + ') tidak terhubung — ONT MERAH (OFFLINE)'),
-          reachable ? 'success' : 'error'
+            ? ('IP ' + ipStr + ' (' + n.nama + ') terhubung (' + elapsedMs + ' ms)')
+            : ('IP ' + ipStr + ' (' + n.nama + ') tidak terjangkau dari browser — status saat ini: ' + stNow.toUpperCase()),
+          reachable ? 'success' : (stNow === 'offline' ? 'error' : 'info')
         );
       }
     }
@@ -3787,7 +3796,7 @@
         if (!silent) {
           const onCnt = targets.filter(t => t.status === 'online').length;
           const offCnt = targets.filter(t => t.status === 'offline').length;
-          showToast('Selesai: ' + onCnt + ' ONT Hijau (Online), ' + offCnt + ' ONT Merah (Offline).', 'success');
+          showToast('Selesai cek IP: ' + onCnt + ' Online, ' + offCnt + ' Offline (mengikuti status Netwatch/Firebase).', 'success');
         }
       } finally {
         isBulkCheckingIps = false;
