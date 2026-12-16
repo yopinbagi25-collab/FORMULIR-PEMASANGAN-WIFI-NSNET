@@ -3468,11 +3468,20 @@
     }
 
     window.applyCloudMapNodes = function(cloudNodes) {
-      if (!Array.isArray(cloudNodes) || !cloudNodes.length) return;
-      nodes = cloudNodes;
+      let arr = [];
+      if (Array.isArray(cloudNodes)) {
+        arr = cloudNodes.filter(Boolean);
+      } else if (cloudNodes && typeof cloudNodes === 'object') {
+        arr = Object.values(cloudNodes).filter(Boolean);
+      }
+      if (!arr.length) return;
+      nodes = arr;
       try {
         localStorage.setItem('nsnet_map_v3_nodes', JSON.stringify(nodes));
       } catch (_) {}
+      if (typeof renderDataList === 'function') {
+        renderDataList();
+      }
       if (mapInitialized && typeof renderMapAndList === 'function') {
         renderMapAndList();
       }
@@ -4000,9 +4009,13 @@
       try {
         const res = await fetch(fbUrl.replace(/\/$/, '') + '/nsnet_network_map.json');
         const data = await res.json();
-        if (Array.isArray(data) && data.length) {
-          nodes = data;
+        const parsedList = Array.isArray(data)
+          ? data.filter(Boolean)
+          : ((data && typeof data === 'object') ? Object.values(data).filter(Boolean) : []);
+        if (parsedList.length) {
+          nodes = parsedList;
           localStorage.setItem('nsnet_map_v3_nodes', JSON.stringify(nodes));
+          if (typeof renderDataList === 'function') renderDataList();
           renderMapAndList();
         }
       } catch (e) { console.error(e); }
