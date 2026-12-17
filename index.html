@@ -1109,10 +1109,11 @@
             <div class="stat-btn nonaktif" id="fbtn-nonaktif" onclick="setFilter('nonaktif')">NONAKTIF: <span id="c-nonaktif">0</span></div>
           </div>
 
+          <div id="netwatchFeedStatus" class="text-[11px] font-extrabold text-amber-300 px-2">MENUNGGU LAPORAN NETWATCH</div>
           <div class="map-top-actions">
             <button type="button" class="m-btn m-btn-emerald" onclick="syncFromPelangganList()" title="Ambil koordinat pelanggan yang belum ada di peta">↻ Tarik Pelanggan</button>
-            <button type="button" id="btnAutoMonitorIp" class="m-btn" onclick="toggleAutoIpMonitor()" title="Pemantauan otomatis IP ONT pelanggan tanpa klik satu per satu">⏸ Auto Cek IP: MATI</button>
-            <button type="button" class="m-btn m-btn-blue" onclick="checkAllIpsOnMap()" title="Cek keterjangkauan semua IP ONT di peta sekarang">⚡ Cek Semua IP</button>
+            <button type="button" id="btnAutoMonitorIp" class="m-btn m-btn-emerald" onclick="showNetwatchGuide()" title="Panduan konfigurasi Netwatch RouterOS v6">🛰 Netwatch RouterOS v6</button>
+            <button type="button" class="m-btn m-btn-blue" onclick="refreshNetwatchView()" title="Segarkan tampilan status Netwatch dari Firebase">↻ Segarkan Status</button>
             <button type="button" class="m-btn m-btn-green" onclick="openAddModal()">+ Titik</button>
             <button type="button" class="m-btn" onclick="openFbModal()">Sync DB</button>
             <button type="button" class="m-btn" onclick="toggleSidebar()">Daftar</button>
@@ -1174,7 +1175,7 @@
         </tr>
         <tr>
           <td class="lbl">⚡ Hasil Cek IP</td>
-          <td class="val" id="dPingStatus">-</td>
+          <td class="val" id="dPingStatus">Menunggu laporan Netwatch</td>
         </tr>
         <tr>
           <td class="lbl">🖧 Server</td>
@@ -1199,7 +1200,7 @@
       </a>
 
       <div class="detail-mini-actions">
-        <button type="button" id="dCheckIpBtn" style="background:#1d4ed8;border-color:#3b82f6;">Cek IP ONT</button>
+        <button type="button" id="dCheckIpBtn" style="background:#1d4ed8;border-color:#3b82f6;">Status Netwatch ONT</button>
         <button type="button" id="dToggleBtn">Ganti Status</button>
         <button type="button" id="dEditBtn">Edit Data</button>
         <button type="button" id="dUseCoordBtn" class="hidden" style="background:#059669;border-color:#10b981;">Pakai di Form</button>
@@ -1298,6 +1299,30 @@
     </div>
   </div>
 
+  <!-- PANDUAN NETWATCH ROUTEROS v6 -->
+  <div class="map-modal-bg" id="netwatchGuideModal">
+    <div class="map-modal-box" style="max-width:760px;">
+      <h3>INTEGRASI NETWATCH — 5 SERVER NSNET (ROUTEROS v6)</h3>
+      <div class="text-xs text-slate-300 space-y-3 leading-relaxed">
+        <p>Dashboard ini membaca status realtime dari Firebase pada path <code>/nsnet_netwatch_status</code>. Setiap MikroTik memantau ONT di lokasi masing-masing menggunakan Netwatch, lalu mengirim perubahan status ke endpoint HTTPS penghubung yang aman.</p>
+        <div class="rounded-lg border border-amber-500/40 bg-amber-950/30 p-3 text-amber-100"><b>PENTING:</b> Jangan menaruh password MikroTik, Firebase service-account key, atau token admin di HTML. Jangan membuka Firebase Rules dengan <code>.write: true</code>. Gunakan webhook HTTPS/backend dengan token unik per server; backend yang menulis ke Firebase.</div>
+        <p><b>Format data yang dibaca dashboard:</b> <code>nsnet_netwatch_status/SERVER_ID/ONT_ID</code> berisi JSON seperti:</p>
+        <pre class="whitespace-pre-wrap break-all rounded bg-slate-950 p-3 text-emerald-300">{"status":"online","ip":"192.168.10.2","latencyMs":8,"server":"SERVER-1","checkedAt":1797480000000}</pre>
+        <p><b>Contoh perintah Netwatch RouterOS v6</b> (ganti URL, token, SERVER_ID, ONT_ID, dan IP sesuai lokasi; jalankan pada masing-masing server):</p>
+        <pre id="netwatchScriptExample" class="whitespace-pre-wrap break-all rounded bg-slate-950 p-3 text-sky-200">/tool netwatch
+add host=192.168.10.2 interval=00:00:30 timeout=3s \
+  up-script=":local u \"https://WEBHOOK-HTTPS-ANDA/ont-status\"; :local d \"{\\\"serverId\\\":\\\"SERVER-1\\\",\\\"ontId\\\":\\\"ONT-001\\\",\\\"ip\\\":\\\"192.168.10.2\\\",\\\"status\\\":\\\"online\\\"}\"; /tool fetch url=\$u http-method=post http-header-field=\"Content-Type: application/json,X-NSNET-TOKEN: TOKEN-UNIK-SERVER\" http-data=\$d keep-result=no;" \
+  down-script=":local u \"https://WEBHOOK-HTTPS-ANDA/ont-status\"; :local d \"{\\\"serverId\\\":\\\"SERVER-1\\\",\\\"ontId\\\":\\\"ONT-001\\\",\\\"ip\\\":\\\"192.168.10.2\\\",\\\"status\\\":\\\"offline\\\"}\"; /tool fetch url=\$u http-method=post http-header-field=\"Content-Type: application/json,X-NSNET-TOKEN: TOKEN-UNIK-SERVER\" http-data=\$d keep-result=no;"</pre>
+        <p class="text-amber-200">Catatan: contoh ini memerlukan webhook HTTPS yang menerima POST, memvalidasi token server, menambahkan waktu pemeriksaan, lalu menulis payload ke Firebase path di atas. Webhook belum disediakan oleh file HTML ini. RouterOS v6 tidak dapat langsung menulis aman ke Firebase hanya dengan API key Firebase.</p>
+        <p>VPN yang sudah aktif tetap dipakai untuk akses antar lokasi dan administrasi. Netwatch berjalan di MikroTik lokasi masing-masing, jadi ping ONT lokal tidak bergantung pada browser/PC pusat.</p>
+      </div>
+      <div class="map-modal-foot">
+        <button type="button" class="m-btn" onclick="closeMapModal('netwatchGuideModal')">Tutup</button>
+        <button type="button" class="m-btn m-btn-blue" onclick="copyNetwatchScript()">Salin Contoh Script</button>
+      </div>
+    </div>
+  </div>
+
   <!-- PANEL LIHAT DATA LENGKAP -->
   <div id="viewModal" class="fixed inset-0 z-[700] hidden bg-[#0f172a] overflow-y-auto pb-10">
     <div class="w-full max-w-[1680px] mx-auto px-3 sm:px-6 lg:px-8 pt-4">
@@ -1381,6 +1406,15 @@
     const db = getDatabase(app);
     const rtdbRef = ref(db, "pelanggan_wifi");
     const mapRtdbRef = ref(db, "nsnet_network_map");
+    // Status Netwatch dari lima MikroTik masuk melalui path terpisah.
+    // Listener hanya membaca status; router mengirim status melalui endpoint terautentikasi.
+    onValue(ref(db, "nsnet_netwatch_status"), (snap) => {
+      window.__nsnetNetwatchSnapshot = snap.val() || {};
+      window.dispatchEvent(new CustomEvent("nsnet-netwatch-update", { detail: window.__nsnetNetwatchSnapshot }));
+    }, (err) => {
+      console.warn("Netwatch status listener:", err);
+      window.dispatchEvent(new CustomEvent("nsnet-netwatch-error", { detail: String(err?.message || err) }));
+    });
 
     window.firebaseApp = app;
     window.firebaseAnalytics = analytics;
@@ -3645,152 +3679,104 @@
       });
     }
 
-    let autoIpMonitorEnabled = false;
-    let autoIpMonitorTimer = null;
-    let isBulkCheckingIps = false;
+    // Monitoring status ONT berasal dari Netwatch pada setiap MikroTik (bukan ping browser).
+    function flattenNetwatchSnapshot(snapshot) {
+      const rows = [];
+      function walk(value, path) {
+        if (!value || typeof value !== 'object') return;
+        if (value.status && (value.ip || value.ontId || value.nodeId)) {
+          rows.push({ ...value, _path: path });
+          return;
+        }
+        Object.keys(value).forEach(k => walk(value[k], path.concat(k)));
+      }
+      walk(snapshot || {}, []);
+      return rows;
+    }
+
+    function applyNetwatchSnapshot(snapshot) {
+      const reports = flattenNetwatchSnapshot(snapshot);
+      let changed = false;
+      reports.forEach(report => {
+        const reportId = String(report.ontId || report.nodeId || report.id || report._path[report._path.length - 1] || '').toUpperCase();
+        const reportIp = String(report.ip || '').trim();
+        const reportServer = String(report.serverId || report.server || report._path[0] || '').toLowerCase();
+        const node = nodes.find(n => {
+          const idMatch = reportId && String(n.id || '').toUpperCase() === reportId;
+          const ipMatch = reportIp && getNodeIp(n) === reportIp;
+          const serverMatch = !reportServer || String(n.server || '').toLowerCase() === reportServer || String(n.server || '').toLowerCase().replace(/[^a-z0-9]/g,'') === reportServer.replace(/[^a-z0-9]/g,'');
+          return idMatch || (ipMatch && serverMatch);
+        });
+        if (!node) return;
+        const st = String(report.status || '').toLowerCase();
+        if (!['online','up','reachable','offline','down','unreachable'].includes(st)) return;
+        node.status = ['online','up','reachable'].includes(st) ? 'online' : 'offline';
+        node.monitorSource = 'NETWATCH';
+        node.netwatchServer = report.serverId || report.server || report._path[0] || node.server || '';
+        node.lastIpCheck = report.checkedAt ? new Date(Number(report.checkedAt)).toLocaleString('id-ID') : new Date().toLocaleString('id-ID');
+        node.lastIpLatency = report.latencyMs != null ? `Netwatch ${node.status.toUpperCase()} (${report.latencyMs} ms)` : `Netwatch ${node.status.toUpperCase()}`;
+        node.netwatchCheckedAt = Number(report.checkedAt || Date.now());
+        changed = true;
+      });
+      if (changed) {
+        try { localStorage.setItem('nsnet_map_v3_nodes', JSON.stringify(nodes)); } catch (_) {}
+        if (mapInitialized) renderMapAndList();
+        if (selectedNodeId) showDetailCard(selectedNodeId);
+      }
+      const badge = document.getElementById('netwatchFeedStatus');
+      if (badge) badge.textContent = reports.length ? `NETWATCH CLOUD: ${reports.length} laporan` : 'MENUNGGU LAPORAN NETWATCH';
+    }
+
+    window.addEventListener('nsnet-netwatch-update', ev => applyNetwatchSnapshot(ev.detail));
+    window.addEventListener('nsnet-netwatch-error', () => {
+      const badge = document.getElementById('netwatchFeedStatus');
+      if (badge) badge.textContent = 'NETWATCH: GAGAL MEMBACA FIREBASE';
+    });
 
     function toggleAutoIpMonitor() {
-      autoIpMonitorEnabled = !autoIpMonitorEnabled;
-      const btn = document.getElementById('btnAutoMonitorIp');
-      if (btn) {
-        if (autoIpMonitorEnabled) {
-          btn.textContent = '🔄 Auto Cek IP: AKTIF';
-          btn.className = 'm-btn m-btn-emerald';
-          startAutoIpMonitorLoop(true);
-          showToast('Pemantauan otomatis IP ONT diaktifkan (cek tiap 15 detik).', 'success');
-        } else {
-          btn.textContent = '⏸ Auto Cek IP: MATI';
-          btn.className = 'm-btn';
-          if (autoIpMonitorTimer) {
-            clearInterval(autoIpMonitorTimer);
-            autoIpMonitorTimer = null;
-          }
-          showToast('Pemantauan otomatis IP ONT dijeda.', 'info');
-        }
-      }
+      showNetwatchGuide();
     }
 
-    function startAutoIpMonitorLoop(runImmediately = true) {
-      if (autoIpMonitorTimer) {
-        clearInterval(autoIpMonitorTimer);
-        autoIpMonitorTimer = null;
-      }
-      if (!autoIpMonitorEnabled) return;
-      if (runImmediately) {
-        checkAllIpsOnMap(true);
-      }
-      autoIpMonitorTimer = setInterval(() => {
-        if (!autoIpMonitorEnabled) return;
-        const mapSec = document.getElementById('viewMapSection');
-        if (mapSec && !mapSec.classList.contains('hidden')) {
-          checkAllIpsOnMap(true);
-        }
-      }, 15000);
+    function startAutoIpMonitorLoop() {
+      // Sengaja tidak melakukan ping dari browser. Status disuplai oleh Netwatch router.
     }
 
-    async function probeIpReachability(ipStr, timeoutMs = 2800) {
-      const controller = typeof AbortController !== 'undefined' ? new AbortController() : null;
-      const timer = controller ? setTimeout(() => controller.abort(), timeoutMs) : null;
-      const startTs = performance.now();
-      try {
-        await fetch('http://' + ipStr + '/?_nsnet_ping=' + Date.now(), {
-          mode: 'no-cors',
-          cache: 'no-store',
-          signal: controller ? controller.signal : undefined
-        });
-        return { reachable: true, elapsedMs: Math.round(performance.now() - startTs) };
-      } catch (err) {
-        return { reachable: false, elapsedMs: Math.round(performance.now() - startTs) };
-      } finally {
-        if (timer) clearTimeout(timer);
-      }
+    async function probeIpReachability(ipStr) {
+      return { reachable: false, elapsedMs: 0, unsupported: true };
     }
 
-    async function checkNodeIpStatus(id, notify = true, skipPersist = false) {
-      const idx = nodes.findIndex(x => x.id === id);
-      if (idx === -1) return;
-      const n = nodes[idx];
-      const ipStr = getNodeIp(n);
-      const timeNowStr = new Date().toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
-
-      if (!ipStr) {
-        if ((n.role || 'pelanggan').toLowerCase() === 'pelanggan') {
-          nodes[idx].status = 'offline';
-          nodes[idx].lastIpCheck = timeNowStr;
-          nodes[idx].lastIpLatency = 'Tidak ada IP / OFFLINE';
-          if (!skipPersist) await persist();
-        }
-        if (notify) showToast('Titik "' + n.nama + '" belum memiliki alamat IP ONT (ditandai MERAH / OFFLINE).', 'error');
-        return;
-      }
-
-      const pingStatusEl = document.getElementById('dPingStatus');
-      if (pingStatusEl && selectedNodeId === n.id) {
-        pingStatusEl.textContent = 'Mengecek ' + ipStr + '...';
-        pingStatusEl.style.color = '#fbbf24';
-      }
-      if (notify) showToast('Mengecek keterjangkauan IP ONT ' + ipStr + '...', 'info');
-
-      const { reachable, elapsedMs } = await probeIpReachability(ipStr, 2800);
-
-      nodes[idx].lastIpCheck = timeNowStr;
-      nodes[idx].lastIpLatency = reachable
-        ? ('Terjangkau (' + elapsedMs + ' ms)')
-        : 'Tidak terjangkau (cek Netwatch / status manual)';
-
-      const finalLatencyText = `${nodes[idx].lastIpLatency} (${nodes[idx].lastIpCheck})`;
-
-      if (!skipPersist) {
-        await persist();
-      }
-
-      if (selectedNodeId === nodes[idx].id) {
-        const freshPingEl = document.getElementById('dPingStatus');
-        if (freshPingEl) {
-          freshPingEl.textContent = finalLatencyText;
-          freshPingEl.style.color = reachable ? '#4ade80' : '#f87171';
-        }
-        showDetailCard(nodes[idx].id);
-      }
-
-      if (notify) {
-        showToast(
-          reachable
-            ? ('IP ' + ipStr + ' (' + n.nama + ') terhubung (' + elapsedMs + ' ms) — ONT HIJAU (ONLINE)')
-            : ('IP ' + ipStr + ' (' + n.nama + ') tidak terhubung — ONT MERAH (OFFLINE)'),
-          reachable ? 'success' : 'error'
-        );
+    async function checkNodeIpStatus(id, notify = true) {
+      const n = nodes.find(x => x.id === id);
+      if (!n) return;
+      if (notify) showToast('Status ONT dibaca dari Netwatch MikroTik. Pastikan Netwatch dan webhook server lokasi sudah aktif.', 'info');
+      if (selectedNodeId === id) {
+        const el = document.getElementById('dPingStatus');
+        if (el) el.textContent = n.lastIpLatency || 'Menunggu laporan Netwatch';
       }
     }
 
     async function checkAllIpsOnMap(silent = false) {
-      if (isBulkCheckingIps) return;
-      isBulkCheckingIps = true;
-      try {
-        const targets = nodes.filter(n => (n.role || 'pelanggan').toLowerCase() !== 'server');
-        if (!targets.length) {
-          if (!silent) showToast('Tidak ada titik pelanggan di peta.', 'info');
-          return;
-        }
-        if (!silent) showToast('Memeriksa koneksi ' + targets.length + ' titik ONT secara bersamaan...', 'info');
+      if (window.__nsnetNetwatchSnapshot) applyNetwatchSnapshot(window.__nsnetNetwatchSnapshot);
+      const reports = flattenNetwatchSnapshot(window.__nsnetNetwatchSnapshot || {});
+      if (!silent) showToast(`Dashboard menerima ${reports.length} laporan Netwatch. Ping dilakukan oleh MikroTik masing-masing lokasi.`, 'info');
+    }
 
-        // Jalankan pengecekan paralel per batch 6 titik agar cepat & langsung ubah warna pin di peta
-        const batchSize = 6;
-        for (let i = 0; i < targets.length; i += batchSize) {
-          const chunk = targets.slice(i, i + batchSize);
-          await Promise.all(chunk.map(t => checkNodeIpStatus(t.id, false, true)));
-        }
+    function refreshNetwatchView() {
+      if (window.__nsnetNetwatchSnapshot) applyNetwatchSnapshot(window.__nsnetNetwatchSnapshot);
+      showToast('Tampilan status Netwatch diperbarui dari data terakhir yang diterima.', 'success');
+    }
 
-        await loadAllRecords();
-        await persist();
+    function showNetwatchGuide() {
+      document.getElementById('netwatchGuideModal').classList.add('open');
+    }
 
-        if (!silent) {
-          const onCnt = targets.filter(t => t.status === 'online').length;
-          const offCnt = targets.filter(t => t.status === 'offline').length;
-          showToast('Selesai: ' + onCnt + ' ONT Hijau (Online), ' + offCnt + ' ONT Merah (Offline).', 'success');
-        }
-      } finally {
-        isBulkCheckingIps = false;
+    function copyNetwatchScript() {
+      const el = document.getElementById('netwatchScriptExample');
+      const value = el ? el.textContent : '';
+      if (navigator.clipboard && window.isSecureContext) {
+        navigator.clipboard.writeText(value).then(() => showToast('Contoh script disalin.', 'success')).catch(() => showToast('Gagal menyalin. Salin manual dari kotak script.', 'error'));
+      } else {
+        showToast('Clipboard tidak tersedia. Salin script secara manual.', 'info');
       }
     }
 
